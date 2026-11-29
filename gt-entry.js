@@ -11,17 +11,18 @@
     window.gtEntryFlags = window.gtEntryFlags || {}; window.gtDeletedCols = window.gtDeletedCols || [];
     window.gtTopPlayers = window.gtTopPlayers || {};
     window.gtTables = window.gtTables || {}; window.gtNameAlias = window.gtNameAlias || {};
+    window.gtProv = window.gtProv || { pyr: {}, eu: {} };   // 31 Aralık tablolarından siteye yazılan GEÇİCİ veri işaretleri (sezon sonu girişi gelince silinir)
     let sel = { s: null, c: 's2' };
     let openKey = null, aiKey = null, aiTxt = '', aiPrev = null, aiMsg = '';
 
     // ---- kalıcılık: kariyer verisine ve buluta eşlik eder ----
     if (typeof window.getAllData === 'function') {
         const o = window.getAllData;
-        window.getAllData = function () { const d = o.apply(this, arguments); try { d.entryFlags = window.gtEntryFlags; d.topPlayers = window.gtTopPlayers; d.tablesSnap = window.gtTables; d.deletedCols = window.gtDeletedCols; d.leagueAlias = window.gtLeagueAlias; d.nameAlias = window.gtNameAlias; } catch (e) {} return d; };
+        window.getAllData = function () { const d = o.apply(this, arguments); try { d.entryFlags = window.gtEntryFlags; d.topPlayers = window.gtTopPlayers; d.tablesSnap = window.gtTables; d.deletedCols = window.gtDeletedCols; d.leagueAlias = window.gtLeagueAlias; d.nameAlias = window.gtNameAlias; d.prov = window.gtProv; } catch (e) {} return d; };
     }
     if (typeof window.applyLoadedData === 'function') {
         const o = window.applyLoadedData;
-        window.applyLoadedData = function (data) { const r = o.apply(this, arguments); try { window.gtNameAlias = (data && data.nameAlias && typeof data.nameAlias === 'object' && !Array.isArray(data.nameAlias)) ? data.nameAlias : {}; window.gtLeagueAlias = (data && data.leagueAlias && typeof data.leagueAlias === 'object' && !Array.isArray(data.leagueAlias)) ? data.leagueAlias : { 'superliga': 'Romanian Superliga', 'swiss super league': 'Swiss League' }; window.gtEntryFlags = (data && data.entryFlags && typeof data.entryFlags === 'object') ? data.entryFlags : {}; window.gtTopPlayers = (data && data.topPlayers && typeof data.topPlayers === 'object') ? data.topPlayers : {}; window.gtTables = (data && data.tablesSnap && typeof data.tablesSnap === 'object') ? data.tablesSnap : {}; ; window.gtDeletedCols = Array.isArray(data && data.deletedCols) ? data.deletedCols : [] } catch (e) {} return r; };
+        window.applyLoadedData = function (data) { const r = o.apply(this, arguments); try { window.gtNameAlias = (data && data.nameAlias && typeof data.nameAlias === 'object' && !Array.isArray(data.nameAlias)) ? data.nameAlias : {}; window.gtProv = (data && data.prov && typeof data.prov === 'object' && data.prov.pyr && data.prov.eu) ? data.prov : { pyr: {}, eu: {} }; window.gtLeagueAlias = (data && data.leagueAlias && typeof data.leagueAlias === 'object' && !Array.isArray(data.leagueAlias)) ? data.leagueAlias : { 'superliga': 'Romanian Superliga', 'swiss super league': 'Swiss League' }; window.gtEntryFlags = (data && data.entryFlags && typeof data.entryFlags === 'object') ? data.entryFlags : {}; window.gtTopPlayers = (data && data.topPlayers && typeof data.topPlayers === 'object') ? data.topPlayers : {}; window.gtTables = (data && data.tablesSnap && typeof data.tablesSnap === 'object') ? data.tablesSnap : {}; ; window.gtDeletedCols = Array.isArray(data && data.deletedCols) ? data.deletedCols : [] } catch (e) {} return r; };
     }
     const flagged = (s, c, k) => !!(window.gtEntryFlags[s] && window.gtEntryFlags[s][c] && window.gtEntryFlags[s][c][k]);
     function toggleFlag(s, c, k) {
@@ -286,7 +287,7 @@
         if (o.key === 'dev' || o.key === 'dev_ac') {
             const names = nm(o.ctx), phase = o.ph;
             const m = ATTR_OUT.map(g => `"${g.k}": 0`).join(', '), a = ATTR_OUT.reduce((x, g) => x.concat(g.a.map(y => `"${y[0]}": 0`)), []).join(', '), ga = ATTR_GK.reduce((x, g) => x.concat(g.a.map(y => `"${y[0]}": 0`)), []).join(', ');
-            return `${head('Ekteki EA FC 26 kariyer modu "Development Plans" ekranlarından oyuncuların genel değerini ve özelliklerini oku. Her oyuncu için ayrı ekran olabilir.')}\n- name: oyuncunun adı; aşağıdaki kadro listesindeki yazımla birebir kullan (ekranda çoğu zaman sadece soyadı yazar).\n- ovr: ekranda büyük görünen genel değer. age: ekranda yoksa null yaz.\n- pos: mevki kodu, role: oyuncu rolü (ör. Inside Forward), sm: teknik hareket yıldızı (1-5), wf: zayıf ayak yıldızı (1-5), foot: "R" veya "L".\n- m: 6 ana özellik (pac, sho, pas, dri, def, phy). a: alt özellikler (aşağıdaki anahtarlarla). Kaleciler için kaleci anahtarlarını kullan. Göremediğin özelliği yazma.\n\nBeklenen biçim (örnek, tek oyuncu için):\n${JSON.stringify({ gt: 'attrs', v: 1, season: sel.s, phase, ctx: o.ctx, players: [{ name: names[0] || 'Oyuncu Adı', pos: 'LM', role: 'Inside Forward', age: null, ovr: 58, sm: 3, wf: 4, foot: 'R', m: { pac: 71, sho: 46, pas: 52, dri: 59, def: 35, phy: 52 }, a: { acc: 67, spr: 75, fin: 43 } }] }, null, 2)}\n\nAlt özellik anahtarları (oyuncular): ${a}\nKaleci alt özellik anahtarları: ${ga}\n\nKadro listesi:\n${names.join('; ')}`;
+            return `${head('Ekteki EA FC 26 kariyer modu "Development Plans" ekranlarından oyuncuların genel değerini ve özelliklerini oku. Her oyuncu için ayrı ekran olabilir.')}\n- name: oyuncunun adı; aşağıdaki kadro listesindeki yazımla birebir kullan (ekranda çoğu zaman sadece soyadı yazar).\n- ovr: ekranda büyük görünen genel değer. age: ekranda yoksa null yaz.${o.ctx === 'akademi' ? '\n- pot: oyuncunun güncel maksimum potansiyeli (POT). "55 - 84" gibi bir aralık görünüyorsa ÜST değeri (84) yaz; ekranda yoksa null.' : ''}\n- pos: mevki kodu, role: oyuncu rolü (ör. Inside Forward), sm: teknik hareket yıldızı (1-5), wf: zayıf ayak yıldızı (1-5), foot: "R" veya "L".\n- m: 6 ana özellik (pac, sho, pas, dri, def, phy). a: alt özellikler (aşağıdaki anahtarlarla). Kaleciler için kaleci anahtarlarını kullan. Göremediğin özelliği yazma.\n\nBeklenen biçim (örnek, tek oyuncu için):\n${JSON.stringify({ gt: 'attrs', v: 1, season: sel.s, phase, ctx: o.ctx, players: [{ name: names[0] || 'Oyuncu Adı', pos: 'LM', role: 'Inside Forward', age: null, ovr: 58, ...(o.ctx === 'akademi' ? { pot: 84 } : {}), sm: 3, wf: 4, foot: 'R', m: { pac: 71, sho: 46, pas: 52, dri: 59, def: 35, phy: 52 }, a: { acc: 67, spr: 75, fin: 43 } }] }, null, 2)}\n\nAlt özellik anahtarları (oyuncular): ${a}\nKaleci alt özellik anahtarları: ${ga}\n\nKadro listesi:\n${names.join('; ')}`;
         }
         if (o.key === 'cups') {
             const ts = cupList().map(t => t.name);
@@ -548,11 +549,12 @@
             const o = itemsFor(sel.s, sel.c).find(x => x.key === aiKey), kind = SNAPK[aiKey];
             const g = window.gtTables[sel.s] = window.gtTables[sel.s] || {}, h = g[sel.c] = g[sel.c] || {}, k = h[kind] = h[kind] || {};
             pv.rows.forEach(r => { k[r.key] = r.t; });
+            try { reflectSnaps(); } catch (e) { console.warn('gt-entry yansıtma:', e); }
         } else if (pv.want === 'finance') {
             pv.rows.forEach(r => { r.p.fin = r.p.fin || {}; r.p.fin[sel.s + '|' + sel.c] = { value: r.value, wage: r.wage, per: r.per, until: r.until, clause: r.clause }; });
         } else if (pv.want === 'other_leagues') {
             euroLeaguesData[sel.s] = euroLeaguesData[sel.s] || {};
-            pv.rows.forEach(r => { euroLeaguesData[sel.s][r.league] = r.t.map(x => ({ name: String(x.name).trim(), pts: String(x.pts == null ? '' : x.pts) })).concat([{}, {}, {}, {}, {}, {}]).slice(0, 6); try { euroSyncTrophies(sel.s, r.league); } catch (e) {} });
+            pv.rows.forEach(r => { if (window.gtProv.eu[sel.s]) delete window.gtProv.eu[sel.s][r.league]; euroLeaguesData[sel.s][r.league] = r.t.map(x => ({ name: String(x.name).trim(), pts: String(x.pts == null ? '' : x.pts) })).concat([{}, {}, {}, {}, {}, {}]).slice(0, 6); try { euroSyncTrophies(sel.s, r.league); } catch (e) {} });
         } else if (pv.want === 'top_players') {
             window.gtTopPlayers[sel.s] = window.gtTopPlayers[sel.s] || {};
             pv.rows.forEach(r => { window.gtTopPlayers[sel.s][r.t] = { goals: r.g, assists: r.a }; });
@@ -570,6 +572,7 @@
             const cur = Object.assign({}, pyramidData[sel.s] || {});
             pv.rows.forEach(r => { cur[r.k] = r.t.map(x => (typeof pyrName === 'function' ? pyrName(x) : x)).filter(Boolean); });
             pyramidData[sel.s] = cur;
+            delete window.gtProv.pyr[sel.s];
             syncSeasonTrophies(sel.s);
         } else {
             pv.rows.forEach(r => { transferData[r.dir].push({ id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), season: sel.s, name: r.name, pos: r.pos, age: r.age, ovr: r.ovr, team: r.team, fee: r.fee, photoUrl: '', kind: r.kind }); });
@@ -703,12 +706,12 @@
     // Son sezonda 4 ligin sezon sonu tablosu (30 Haz) girilmediyse, lig tablolarından gelen otomatik şampiyon/ikinci kupa kutularına yazılmaz.
     // Eski sezonlar ve elle girilmiş kutular etkilenmez.
     const lastSeason = () => { const l = seasonsList || []; return l[l.length - 1]; };
-    const seasonEndDone = s => { if (s !== lastSeason()) return true; try { return !!pyrFull(s); } catch (e) { return false; } };
+    const seasonEndDone = s => { if (window.gtProv.pyr[s]) return false; if (s !== lastSeason()) return true; try { return !!pyrFull(s); } catch (e) { return false; } };
     window.gtSeasonEndDone = seasonEndDone;
     if (typeof window.euroSyncTrophies === 'function') {
         const oE = window.euroSyncTrophies;
         window.euroSyncTrophies = function (season, league) {
-            if (seasonEndDone(season)) return oE.apply(this, arguments);
+            if (seasonEndDone(season) && !(window.gtProv.eu[season] && window.gtProv.eu[season][league])) return oE.apply(this, arguments);
             try {
                 const canon = typeof tourCanon === 'function' ? tourCanon(league) : league, t = (tournamentsList || []).find(x => tourCanon(x.name) === canon);
                 const cell = t && trophyData[season] && trophyData[season][t.id];
@@ -737,7 +740,7 @@
     window.gtSyncSeasonTrophies = syncSeasonTrophies;
     if (typeof window.pyrEdSave === 'function') {
         const oS = window.pyrEdSave;
-        window.pyrEdSave = function () { const se = typeof pyrEd !== 'undefined' && pyrEd && pyrEd.season; const r = oS.apply(this, arguments); if (se) { syncSeasonTrophies(se); try { saveToLocalStorage(); } catch (e) {} } return r; };
+        window.pyrEdSave = function () { const se = typeof pyrEd !== 'undefined' && pyrEd && pyrEd.season; const r = oS.apply(this, arguments); if (se) { delete window.gtProv.pyr[se]; syncSeasonTrophies(se); try { saveToLocalStorage(); } catch (e) {} } return r; };
     }
 
     // ================= KUPALAR: silinen sütun otomatik geri gelmesin =================
@@ -925,7 +928,7 @@
                 const big = [];
                 attrImportRows.forEach(row => {
                     const p = squad.find(x => x.id === row.pick); if (!p) return;
-                    const last = typeof attrPair === 'function' ? attrPair(p) : null, oldO = parseInt(last ? last.to.ovr : (p.currentOvr || p.joinOvr)), nu = parseInt(row.v.ovr);
+                    const last = typeof attrPair === 'function' ? attrPair(p) : null, oldO = parseInt(last ? last.to.ovr : (p.currentOvr || p.joinOvr)), nu = typeof attrShift === 'function' ? attrShift(row.v.ovr) : parseInt(row.v.ovr);
                     if (oldO && nu && Math.abs(nu - oldO) > 10) big.push(`${p.name} ${oldO} → ${nu}`);
                 });
                 if (big.length) { const w = document.createElement('div'); w.id = 'gte-aw'; w.className = 'gte-w'; w.style.margin = '6px 0'; w.textContent = '⚠ ' + L(`OVR değişimi 10'dan büyük: ${big.join(', ')}. Videoyu kontrol et.`, `OVR change over 10: ${big.join(', ')}. Check the video.`); msg.insertAdjacentElement('afterend', w); }
@@ -933,4 +936,59 @@
             return r;
         };
     }
+
+    // ================= 31 ARALIK TABLOLARI -> SİTE =================
+    // Domestic (PL/CH/L1/L2) -> Lig Tarihi paneli (pyramidData); Other leagues (ilk 6) -> Sezonlar > diğer ligler (euroLeaguesData).
+    // Sezon sonu (30 Haz) ya da elle girilmiş gerçek veri varsa üzerine yazılmaz; yazılanlar "geçici" işaretlenir ve Kupalar'a yansımaz.
+    function reflectSnaps() {
+        let ch = false; const P = window.gtProv, touched = new Set();
+        Object.keys(window.gtTables || {}).forEach(se => {
+            const T = ((window.gtTables[se] || {}).s1) || {};
+            if (T.domestic) {
+                DOM.forEach(k => {
+                    const rows = T.domestic[k]; if (!Array.isArray(rows) || !rows.length) return;
+                    const cur = pyramidData[se] = pyramidData[se] || {};
+                    if ((cur[k] || []).length && !P.pyr[se]) return;            // gerçek (sezon sonu/elle) veri var
+                    const names = rows.map(x => (typeof pyrName === 'function' ? pyrName(x.team) : x.team)).filter(Boolean);
+                    if (JSON.stringify(cur[k] || []) !== JSON.stringify(names)) { cur[k] = names; ch = true; }
+                    if (!P.pyr[se]) { P.pyr[se] = true; ch = true; }
+                    touched.add(se);
+                });
+            }
+            if (T.others) {
+                Object.keys(T.others).forEach(lg => {
+                    const rows = T.others[lg]; if (!Array.isArray(rows) || !rows.length) return;
+                    const E = euroLeaguesData[se] = euroLeaguesData[se] || {};
+                    const has = (E[lg] || []).some(x => x && String(x.name || '').trim());
+                    P.eu[se] = P.eu[se] || {};
+                    if (has && !P.eu[se][lg]) return;                           // gerçek veri var
+                    const next = rows.slice(0, 6).map(x => ({ name: String(x.team).trim(), pts: String(x.pts == null ? '' : x.pts) })).concat([{}, {}, {}, {}, {}, {}]).slice(0, 6);
+                    if (JSON.stringify(E[lg] || []) !== JSON.stringify(next)) { E[lg] = next; ch = true; }
+                    if (!P.eu[se][lg]) { P.eu[se][lg] = true; ch = true; }
+                    touched.add(se);
+                });
+            }
+        });
+        if (ch) {
+            touched.forEach(se => { try { syncSeasonTrophies(se); } catch (e) {} });
+            try { saveToLocalStorage(); } catch (e) {}
+            try { if (typeof activeMain !== 'undefined') { if (activeMain === 'ligtarihi' && typeof renderLeagueHistory === 'function') renderLeagueHistory(); else if (activeMain === 'sezonlar' && typeof renderFixturePanel === 'function') renderFixturePanel(); } } catch (e) {}
+        }
+        return ch;
+    }
+    window.gtReflectSnaps = reflectSnaps;
+    // Elle düzenleme gerçek veri sayılır: işareti kaldır
+    if (typeof window.updateEuroLeague === 'function') {
+        const oU = window.updateEuroLeague;
+        window.updateEuroLeague = function (season, league) { try { if (window.gtProv.eu[season]) delete window.gtProv.eu[season][league]; } catch (e) {} return oU.apply(this, arguments); };
+    }
+    if (typeof window.processEuroLeaguesBulkInput === 'function') {
+        const oB2 = window.processEuroLeaguesBulkInput;
+        window.processEuroLeaguesBulkInput = function () { try { if (typeof activeFixtureSeason !== 'undefined') delete window.gtProv.eu[activeFixtureSeason]; } catch (e) {} return oB2.apply(this, arguments); };
+    }
+    if (typeof window.applyLoadedData === 'function') {
+        const oL2 = window.applyLoadedData;
+        window.applyLoadedData = function () { const r = oL2.apply(this, arguments); try { reflectSnaps(); } catch (e) {} return r; };
+    }
+    setTimeout(() => { try { reflectSnaps(); } catch (e) {} }, 0);
 })();

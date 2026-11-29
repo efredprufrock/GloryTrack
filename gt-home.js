@@ -94,6 +94,37 @@
         return { ctx, our, name, weHome, ms, reg };
     }
 
+    // Eski maç satırı için: gol / asist yapanların listesi (HTML, E() ile kaçırılmış olarak data-tip'e konur)
+    function meetTip(x, oppName) {
+        const ev = (x.m.events || []).filter(e => e && (e.type === 'US' || e.type === 'OPP') && (String(e.scorer || '').trim() || String(e.assist || '').trim()));
+        ev.sort((a, b) => (parseInt(a.min) || 0) - (parseInt(b.min) || 0));
+        const sc = (x.ts !== null && x.os !== null) ? `${x.ts}-${x.os}` : '';
+        const head = `<div class="gt-tp-h">${E(x.s)} · ${E(x.m.tournament || '')}${sc ? ' · <b>' + sc + '</b>' : ''}</div>`;
+        if (!ev.length) return head + `<div class="gt-tp-n">${L('Maç detayı girilmemiş', 'No match details')}</div>`;
+        return head + ev.map(e => {
+            const us = e.type === 'US', sn = String(e.scorer || '').trim(), an = String(e.assist || '').trim();
+            return `<div class="gt-tp-r ${us ? 'us' : 'op'}"><span class="gt-tp-m">${E(String(e.min || '').trim() ? String(e.min).trim() + "'" : '')}</span><i class="fa-solid fa-futbol"></i><span>${E(sn || '?')}</span>${an ? `<i class="fa-solid fa-shoe-prints"></i><span class="gt-tp-a">${E(an)}</span>` : ''}</div>`;
+        }).join('');
+    }
+    (function tipInit() {
+        if (window.__gtTipInit) return; window.__gtTipInit = true;
+        let box = null;
+        const hide = () => { if (box) box.style.display = 'none'; };
+        document.addEventListener('mouseover', ev => {
+            const t = ev.target.closest && ev.target.closest('.gt-op-hv');
+            if (!t) { hide(); return; }
+            if (!box) { box = document.createElement('div'); box.className = 'gt-tp'; document.body.appendChild(box); }
+            const tip = t.getAttribute('data-tip') || ''; if (!tip) return;
+            box.innerHTML = tip; box.style.display = 'block';
+            const r = t.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+            let x = r.left + r.width / 2 - bw / 2, y = r.top - bh - 6;
+            if (y < 6) y = r.bottom + 6;
+            x = Math.max(6, Math.min(x, window.innerWidth - bw - 6));
+            box.style.left = x + 'px'; box.style.top = y + 'px';
+        });
+        document.addEventListener('scroll', hide, true);
+    })();
+
     function oppCard() {
         const m = typeof homeNextMatch === 'function' ? homeNextMatch() : null;
         if (!m) return `<div class="gt-op-none">${L('Sıradaki maç yok.', 'No upcoming match.')}</div>`;
@@ -116,7 +147,7 @@
             const tlg = x.m.tournament && typeof tourLogoOf === 'function' ? tourLogoOf(x.m.tournament) : '';
             const score = (x.ts !== null && x.os !== null) ? `${x.ts}-${x.os}` : LT[x.r === 'W' ? 0 : x.r === 'D' ? 1 : 2];
             const loc = x.m.location === 'A' ? L('Dep', 'A') : x.m.location === 'N' ? L('Tar', 'N') : L('İç', 'H');
-            return `<div class="gt-op-rw"><span class="gt-op-mut">${E(x.s)}</span><span class="gt-op-tn">${tlg ? `<img src="${E(tlg)}" alt="">` : ''}${E(x.m.tournament || '')} · ${loc}</span><span class="gt-op-pill ${x.r}">${score}</span></div>`;
+            return `<div class="gt-op-rw gt-op-hv" data-tip="${E(meetTip(x, o.name))}"><span class="gt-op-mut">${E(x.s)}</span><span class="gt-op-tn">${tlg ? `<img src="${E(tlg)}" alt="">` : ''}${E(x.m.tournament || '')} · ${loc}</span><span class="gt-op-pill ${x.r}">${score}</span></div>`;
         }).join('') || `<div class="gt-op-mut">—</div>`;
         const split = (loc, lab) => {
             const g = ms.filter(x => (x.m.location || 'H') === loc), a = g.filter(x => x.r === 'W').length, b = g.filter(x => x.r === 'D').length, c = g.filter(x => x.r === 'L').length;
@@ -129,8 +160,9 @@
         const best = sc.filter(x => x.ts > x.os).sort((a, b) => (b.ts - b.os) - (a.ts - a.os) || b.ts - a.ts)[0];
         const worst = sc.filter(x => x.ts < x.os).sort((a, b) => (b.os - b.ts) - (a.os - a.ts) || b.os - a.os)[0];
         const ev = (x, c) => x ? `<span class="${c}">${x.ts}-${x.os}</span> <small>${E(x.s)}</small>` : '<span class="gt-op-mut">—</span>';
-        const fin = H.filter(e => e.rank && e.done).slice(-4).map(e => `<div class="gt-op-chip"><small>${E(e.s)}</small><b>${e.rank}.</b></div>`).join('')
-            + (last && !last.done && last.rank ? `<div class="gt-op-chip on"><small>${E(last.s)}</small><b>${last.rank}.</b></div>` : '');
+        const chipLg = e => e.league ? `<em class="gt-op-lg" title="${E(e.league)}">${E(e.league)}</em>` : '';
+        const fin = H.filter(e => e.rank && e.done).slice(-4).map(e => `<div class="gt-op-chip" title="${E(e.s + ' · ' + (e.league || ''))}"><small>${E(e.s)}</small><b>${e.rank}.</b>${chipLg(e)}</div>`).join('')
+            + (last && !last.done && last.rank ? `<div class="gt-op-chip on" title="${E(last.s + ' · ' + (last.league || ''))}"><small>${E(last.s)}</small><b>${last.rank}.</b>${chipLg(last)}</div>` : '');
         return `<div class="gt-op">
             <div class="gt-op-hd"><div class="gt-op-hr" onclick="homeOpenTeam('${E(o.name).replace(/'/g, "\\'")}')" title="${L('Rakip profilini aç', 'Open opponent profile')}">
                 <div class="gt-op-cp"><span class="gt-op-cl">${tl ? `<img src="${E(tl)}" alt="">` : '<i class="fa-solid fa-trophy"></i>'}</span><div><div class="gt-op-sc">${E(m.tournament || '')}</div><div class="gt-op-mut">${m.matchNo ? L('Maç ', 'Match ') + E(m.matchNo) + ' · ' : ''}${locTxt}</div></div></div>

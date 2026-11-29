@@ -5329,12 +5329,12 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const legendHtml = tours.length ? `<div class="flex items-center gap-1.5 flex-wrap justify-end min-w-0">${tours.map(t => {
                 const logo = (typeof getCompetitionLogo === 'function') ? getCompetitionLogo(t) : '';
                 const mark = logo ? `<img src="${logo}" alt="" class="w-3.5 h-3.5 object-contain">` : `<span class="text-[8px] font-black text-slate-400">${escapeHtml(homeTourInitials(t))}</span>`;
-                return `<span class="inline-flex items-center gap-1 px-1 py-0.5 rounded-md" style="background:color-mix(in srgb, ${tColor[t]} 12%, transparent)" title="${escapeHtml(t || '-')}"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:${tColor[t]}"></i>${mark}</span>`;
+                return `<span class="inline-flex items-center justify-center px-1 py-0.5 rounded-md" style="background:color-mix(in srgb, ${tColor[t]} 10%, transparent);box-shadow:inset 0 0 0 1px ${tColor[t]}" title="${escapeHtml(t || '-')}">${mark}</span>`;
             }).join('')}</div>` : '';
 
             const head = `<div class="flex items-center justify-between gap-2 px-1 pb-2">
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="${accent} text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap" style="color:${accHex}"><i class="fa-solid ${icon} mr-1"></i>${isGoal ? 'Gol' : 'Asist'}</span>
+                    <span class="${accent} text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap" style="color:${accHex}"><i class="fa-solid ${icon}" title="${isGoal ? 'Gol' : 'Asist'}"></i></span>
                     <button onclick="homeToggleStatCol('${kind}')" title="Tümünü Aç / Kapat" class="text-[10px] text-slate-400 hover:text-white transition-colors"><i class="fa-solid ${allOpen ? 'fa-angles-up' : 'fa-angles-down'}"></i></button>
                 </div>
                 ${legendHtml}
@@ -5884,6 +5884,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             str.all = allO.length ? Math.round(allO.reduce((a, b) => a + b, 0) / allO.length) : null;
             return {
                 team, season, all: rec(played), s: rec(ss),
+                seasons: seasonsList.map(sn => Object.assign({ s: sn }, rec(played.filter(x => x.m.season === sn)))).filter(x => x.n > 0),
                 gf: ss.reduce((a, x) => a + x.gf, 0), gaT: ss.reduce((a, x) => a + x.ga, 0),
                 cs: ss.filter(x => x.ga === 0).length,
                 home: rec(ss.filter(x => x.h)), away: rec(ss.filter(x => !x.h)),
@@ -5921,7 +5922,27 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const oc = (o) => (o !== null && typeof mbOvrColor === 'function') ? mbOvrColor(o) : '#64748b';
             const strHtml = `<div class="hss-box hss-sq"><div class="hss-lab">${L('Kadro gücü', 'Squad strength')} <em>${L('ort. OVR', 'avg OVR')}${D.str.all !== null ? ` · <b style="color:${oc(D.str.all)}">${D.str.all}</b>` : ''}</em></div>
                 <div class="hss-sqg">${D.str.map(g => `<div class="hss-sqc" title="${g.n} ${L('oyuncu', 'players')}"><span>${SL[g.k]}</span><b style="color:${oc(g.avg)}">${g.avg !== null ? g.avg : '–'}</b><i><u style="width:${g.avg !== null ? Math.max(4, Math.min(100, (g.avg - 40) / 59 * 100)) : 0}%;background:${oc(g.avg)}"></u></i></div>`).join('')}</div></div>`;
-            setTimeout(homeStatsFit, 0);
+            // Sezonluk form dalgası: her sezonun maç başı puan ortalaması (Form Wave'in sezon sezon versiyonu)
+            const careerWave = (() => {
+                const R = D.seasons || [], n = R.length; if (n < 2) return '';
+                const W = 300, H = 40, X = (i) => i / (n - 1) * W, Y = (v) => H - 3 - v / 3 * (H - 8), f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+                const ptsS = R.map((x, i) => `${X(i).toFixed(1)},${Y(x.ppg).toFixed(1)}`);
+                let hi = 0, lo = 0; R.forEach((x, i) => { if (x.ppg > R[hi].ppg) hi = i; if (x.ppg < R[lo].ppg) lo = i; });
+                const ay = Y(D.all.ppg).toFixed(1), pct = (i) => (X(i) / W * 100).toFixed(2), py = (v) => (Y(v) / H * 100).toFixed(2);
+                const dots = R.map((x, i) => (i === hi || i === lo) ? '' : `<i class="hss-wd" style="left:${pct(i)}%;top:${py(x.ppg)}%" title="${esc(x.s)} · ${f2(x.ppg)}"></i>`).join('');
+                const lab = n <= 8 ? R.map((x, i) => `<span style="left:${pct(i)}%">${esc(x.s)}</span>`).join('') : `<span style="left:0">${esc(R[0].s)}</span><span style="left:100%">${esc(R[n - 1].s)}</span>`;
+                return `<div class="hss-wv"><div class="ss-wave"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+                        <defs><linearGradient id="hssWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".5"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>
+                        <line x1="0" x2="${W}" y1="${Y(2).toFixed(1)}" y2="${Y(2).toFixed(1)}" class="g"/><line x1="0" x2="${W}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" class="g"/>
+                        <path d="M0,${H} L${ptsS.join(' L')} L${W},${H} Z" fill="url(#hssWg)"/>
+                        <line x1="0" x2="${W}" y1="${ay}" y2="${ay}" class="avg"/>
+                        <polyline points="${ptsS.join(' ')}" class="ln"/></svg>
+                        ${dots}<i class="ss-wdot hi" style="left:${pct(hi)}%;top:${py(R[hi].ppg)}%"></i><i class="ss-wdot lo" style="left:${pct(lo)}%;top:${py(R[lo].ppg)}%"></i>
+                        <span class="ss-wy" style="top:${py(3)}%">3</span><span class="ss-wy" style="top:${py(2)}%">2</span><span class="ss-wy" style="top:${py(1)}%">1</span></div>
+                    <div class="hss-wx">${lab}</div>
+                    <div class="ss-wleg"><span><b class="hi"></b>${L('Zirve', 'Peak')} <em>${f2(R[hi].ppg)}</em> · ${esc(R[hi].s)}</span><span><b class="lo"></b>${L('Dip', 'Low')} <em>${f2(R[lo].ppg)}</em> · ${esc(R[lo].s)}</span><span><b class="av"></b>${L('Kariyer ort.', 'Career avg')} <em>${f2(D.all.ppg)}</em></span></div></div>`;
+            })();
+                setTimeout(homeStatsFit, 0);
             return `<div id="hss-root" class="hss">
                 <div class="hss-kpis">
                     <div class="hss-box"><div class="hss-lab">${L('Sezon', 'Season')} ${LT.W}-${LT.D}-${LT.L}</div><div class="hss-v"><span class="W">${s.w}</span><i>-</i><span class="D">${s.d}</span><i>-</i><span class="L">${s.l}</span></div><div class="hss-sub">${L('İç', 'H')} ${D.home.w}-${D.home.d}-${D.home.l} · ${L('Dış', 'A')} ${D.away.w}-${D.away.d}-${D.away.l}</div>${bar(s)}</div>
@@ -5933,6 +5954,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                     <div class="hss-lab">${L('Teknik direktör kariyeri', 'Managerial career')} <em>${L('tüm sezonlar', 'all seasons')}</em></div>
                     <div class="hss-cr"><b>${D.all.n}</b> ${L('maç', 'games')}<span class="W">${D.all.w}${LT.W}</span><span class="D">${D.all.d}${LT.D}</span><span class="L">${D.all.l}${LT.L}</span><span class="${ppgCls(D.all)}">${ppg(D.all)} ${L('puan/maç', 'ppg')}</span><span>%${D.all.wr}</span></div>
                     ${bar(D.all)}
+                    ${careerWave}
                 </div>
                 <div class="hss-ms3">
                     ${match(L('En farklı galibiyet', 'Biggest win'), D.bigWin, 'W')}
@@ -8476,6 +8498,9 @@ function renderTrophyCabinet() {
         function attrVal(snap, code, isMain) { if (!snap) return null; const v = isMain ? (snap.m || {})[code] : (snap.a || {})[code]; return (v === undefined || v === null || v === '') ? null : parseInt(v); }
 
         // ---------- Toplu ekleme (C) ----------
+        // Ekrandaki (fotoğraf/video) değerler sitede 1 düşük tutulur: OVR, 6 ana özellik ve alt özellikler
+        const ATTR_SHIFT = -1;
+        function attrShift(x) { const n = parseInt(x); return isNaN(n) ? null : Math.max(1, n + ATTR_SHIFT); }
         let attrImportRows = [];
         function attrNameScore(vid, site) {
             const a = psNorm(vid), b = psNorm(site);
@@ -8533,19 +8558,20 @@ function renderTrophyCabinet() {
                 return { v, pick, st };
             });
             const opts = (sel) => `<option value="__new"${sel === '__new' ? ' selected' : ''}>${en ? '— Add as new player' : '— Yeni oyuncu olarak ekle'}</option><option value="__skip"${sel === '__skip' ? ' selected' : ''}>${en ? '— Skip' : '— Atla'}</option>` + squad.map(p => `<option value="${escapeHtml(p.id)}"${p.id === sel ? ' selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+            const hasPot = ctx === 'akademi' && attrImportRows.some(r => parseInt(r.v.pot) > 0);
             const stl = { ok: [en ? 'Matched' : 'Eşleşti', 'ok'], warn: [en ? 'Check' : 'Kontrol et', 'wr'], new: [en ? 'Not in squad' : 'Kadroda yok', 'nw'] };
-            prev.innerHTML = `<table class="ai-tb"><tr><th>${en ? 'Name in video' : 'Videodaki isim'}</th><th>${en ? 'Player on site' : 'Sitedeki oyuncu'}</th><th>OVR</th><th>${en ? 'Status' : 'Durum'}</th></tr>` + attrImportRows.map((r, i) => {
+            prev.innerHTML = `<table class="ai-tb"><tr><th>${en ? 'Name in video' : 'Videodaki isim'}</th><th>${en ? 'Player on site' : 'Sitedeki oyuncu'}</th><th>OVR</th>${hasPot ? '<th>POT</th>' : ''}<th>${en ? 'Status' : 'Durum'}</th></tr>` + attrImportRows.map((r, i) => {
                 const p = squad.find(x => x.id === r.pick), last = p && attrPair(p);
                 const oldO = last ? last.to.ovr : (p && (p.currentOvr || p.joinOvr));
-                const dlt = (oldO && r.v.ovr) ? parseInt(r.v.ovr) - parseInt(oldO) : null;
+                const nOvr = attrShift(r.v.ovr), dlt = (oldO && nOvr) ? nOvr - parseInt(oldO) : null;
                 return `<tr><td class="n"><i>${escapeHtml(r.v.pos || '')}</i>${escapeHtml(r.v.name || '?')}</td>
                     <td><select onchange="attrImportRows[${i}].pick=this.value;attrImportRows[${i}].st=this.value.startsWith('__')?'new':'ok';this.closest('tr').querySelector('.st').className='st '+(this.value.startsWith('__')?'nw':'ok')">${opts(r.pick || (r.st === 'new' ? '__new' : '__skip'))}</select></td>
-                    <td>${oldO ? escapeHtml(String(oldO)) + ' → ' : ''}<b class="${dlt > 0 ? 'up' : dlt < 0 ? 'dn' : ''}">${escapeHtml(String(r.v.ovr || '–'))}</b></td>
+                    <td>${oldO ? escapeHtml(String(oldO)) + ' → ' : ''}<b class="${dlt > 0 ? 'up' : dlt < 0 ? 'dn' : ''}">${escapeHtml(String(nOvr || '–'))}</b>${hasPot ? `</td><td>${parseInt(r.v.pot) ? '<b>' + escapeHtml(String(parseInt(r.v.pot))) + '</b>' : '–'}` : ''}</td>
                     <td><span class="st ${stl[r.st][1]}">${stl[r.st][0]}</span></td></tr>`;
             }).join('') + '</table>';
             attrImportRows.forEach(r => { if (!r.pick) r.pick = r.st === 'new' ? '__new' : '__skip'; });
             msg.className = 'cpw-msg ok';
-            msg.textContent = en ? `${attrImportRows.length} players read. Check yellow rows, then Save.` : `${attrImportRows.length} oyuncu okundu. Sarı satırları kontrol edip Kaydet'e bas.`;
+            msg.textContent = (en ? `${attrImportRows.length} players read. Check yellow rows, then Save.` : `${attrImportRows.length} oyuncu okundu. Sarı satırları kontrol edip Kaydet'e bas.`) + (en ? ' Values are saved 1 lower than on screen.' : ' Değerler ekrandakinden 1 düşük kaydedilir.');
             document.getElementById('ai-save').disabled = false;
         }
         function attrImportSave() {
@@ -8564,15 +8590,16 @@ function renderTrophyCabinet() {
                 if (!p) return;
                 if (!p.attrs) p.attrs = {};
                 if (/^[lr]/i.test(v.foot || '')) p.foot = String(v.foot).toUpperCase()[0];
-                const num = o => { const out = {}; Object.keys(o || {}).forEach(k => { const x = parseInt(o[k]); if (!isNaN(x)) out[k] = x; }); return out; };
-                p.attrs[key] = { season, phase, at: Date.now(), ovr: parseInt(v.ovr) || null, age: parseInt(v.age) || null, pos: v.pos || p.pos, role: v.role || '', sm: parseInt(v.sm) || null, wf: parseInt(v.wf) || null, foot: /^l/i.test(v.foot || '') ? 'L' : /^r/i.test(v.foot || '') ? 'R' : '', m: num(v.m), a: num(v.a) };
+                const num = o => { const out = {}; Object.keys(o || {}).forEach(k => { const x = attrShift(o[k]); if (x !== null) out[k] = x; }); return out; };
+                p.attrs[key] = { season, phase, at: Date.now(), ovr: attrShift(v.ovr), age: parseInt(v.age) || null, pot: (ctx === 'akademi' && parseInt(v.pot) > 0) ? parseInt(v.pot) : null, pos: v.pos || p.pos, role: v.role || '', sm: parseInt(v.sm) || null, wf: parseInt(v.wf) || null, foot: /^l/i.test(v.foot || '') ? 'L' : /^r/i.test(v.foot || '') ? 'R' : '', m: num(v.m), a: num(v.a) };
                 // OVR / yaş geçmişine de işle (ortası → Eylül-Aralık, sonu → Şubat-Haziran)
-                const cell = phase === 'mid' ? 's1' : phase === 'end' ? 's2' : '';
+                const cell = ['t1', 's1', 't2', 's2'].includes(phase) ? phase : phase === 'mid' ? 's1' : phase === 'end' ? 's2' : '';
                 if (cell) {
                     if (!p.history) p.history = {};
                     if (!p.history[season]) p.history[season] = {};
-                    if (v.ovr) p.history[season][cell + 'o'] = String(v.ovr);
+                    if (attrShift(v.ovr)) p.history[season][cell + 'o'] = String(attrShift(v.ovr));
                     if (v.age) p.history[season][cell + 'a'] = String(v.age);
+                    if (ctx === 'akademi' && parseInt(v.pot) > 0) p.history[season][cell + '_acadPot'] = String(parseInt(v.pot));
                 }
                 n++;
             });
@@ -8602,7 +8629,7 @@ function renderTrophyCabinet() {
         function attrTogglePosF(pos) { if (pos === '*') attrPosF = []; else attrPosF = attrPosF.includes(pos) ? attrPosF.filter(x => x !== pos) : attrPosF.concat(pos); renderSquadAttrs(); }
         function renderSquadAttrs() {
             const en = attrEn(), L = (tr, e) => en ? e : tr;
-            const all = (squadData[squadContext] || []).filter(p => p && p.name && !p.isArchived);
+            const all = (squadData[squadContext] || []).filter(p => p && p.name && !p.isArchived && !p.isPromoted);
             const keys = [...new Set(all.flatMap(p => attrSnaps(p)))].sort((a, b) => attrKeyOrder(a) - attrKeyOrder(b));
             const keyOpts = (sel, auto) => `<option value=""${!sel ? ' selected' : ''}>${auto}</option>` + keys.map(k => `<option value="${escapeHtml(k)}"${k === sel ? ' selected' : ''}>${escapeHtml(attrKeyLabel(k))}</option>`).join('');
             const showOpts = [['all', L('Tümü (detaylı)', 'All (detailed)')], ['main', L('Ana özellikler', 'Main attributes')]].concat(ATTR_OUT.map(g => [g.k, L('Alt: ', 'Sub: ') + g.l[en ? 1 : 0]]));
@@ -8681,7 +8708,7 @@ function renderTrophyCabinet() {
         }
         function renderSquadAttrsOld() {
             const en = attrEn(), L = (tr, e) => en ? e : tr;
-            const all = (squadData[squadContext] || []).filter(p => p && p.name && !p.isArchived);
+            const all = (squadData[squadContext] || []).filter(p => p && p.name && !p.isArchived && !p.isPromoted);
             const keys = [...new Set(all.flatMap(p => attrSnaps(p)))].sort((a, b) => attrKeyOrder(a) - attrKeyOrder(b));
             const keyOpts = (sel, auto) => `<option value=""${!sel ? ' selected' : ''}>${auto}</option>` + keys.map(k => `<option value="${escapeHtml(k)}"${k === sel ? ' selected' : ''}>${escapeHtml(attrKeyLabel(k))}</option>`).join('');
             const showOpts = [['all', L('Tümü (detaylı)', 'All (detailed)')], ['main', L('Ana özellikler', 'Main attributes')]].concat(ATTR_OUT.map(g => [g.k, L('Alt: ', 'Sub: ') + g.l[en ? 1 : 0]]));
@@ -13775,6 +13802,24 @@ function formatShortPlayerName(name) {
                 euAcClose();
             }
         }
+
+        // Aynı takımın farklı yazımlarını (Cambridge United / Cambridge Utd) tek satıra indirir; ilk gelen (kullanıcının kayıtlı adı) kalır
+        function euAcKey(n) {
+            return euAcNorm(n).replace(/[.\-']/g, ' ').replace(/\butd\b/g, 'united').replace(/\b(fc|afc|cf|sc|ac|fk|sk|bk|if|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        function euAcDedupe(list) {
+            const idx = new Map(), out = [];
+            list.forEach(t => {
+                const k = euAcKey(t.name);
+                if (!idx.has(k)) { idx.set(k, out.length); out.push(t); return; }
+                const i = idx.get(k), cur = out[i];
+                // Aynı takım: kısaltmalı yazım ("Utd") yerine tam yazım ("United") kalsın; logo eksikse diğerinden al
+                if (/\butd\b/i.test(cur.name) && !/\butd\b/i.test(t.name)) out[i] = { name: t.name, logo: t.logo || cur.logo };
+                else if (!cur.logo && t.logo) cur.logo = t.logo;
+            });
+            return out;
+        }       
+
         function euAcShow(el) {
             if (typeof FC26_TEAM_DATABASE === 'undefined') return;
             const q = euAcNorm(euAcGet(el));
@@ -13792,7 +13837,7 @@ function formatShortPlayerName(name) {
             if (_lt) euAcMatches = _lt; else {
                 const mine = urList().filter(t => { const n = euAcNorm(t.name); return n.startsWith(q) || n.includes(q); }).sort((a, b) => euAcNorm(b.name).startsWith(q) - euAcNorm(a.name).startsWith(q));
                 const seen = new Set(mine.map(t => euAcNorm(t.name)));
-                euAcMatches = mine.concat(starts.concat(inc).filter(t => !seen.has(euAcNorm(t.name)))).slice(0, 8).map(t => ({ name: t.name, logo: urLogo(t.name) || t.logo || '' }));
+                euAcMatches = euAcDedupe(mine.concat(starts.concat(inc).filter(t => !seen.has(euAcNorm(t.name)))).map(t => ({ name: t.name, logo: urLogo(t.name) || t.logo || '' }))).slice(0, 8);
             }
             if (!euAcMatches.length) { euAcClose(); return; }
             if (!euAcEl) {

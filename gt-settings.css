@@ -1,0 +1,54 @@
+/* Ayarlar sayfası: geniş ekranlarda yan boşlukları kullanan tek ekran düzeni
+   3 sütun kart + sağda sabit "Veri Sağlığı" paneli; dar ekranlarda eski 2 sütunlu düzen aynen kalır */
+@media (min-width: 1680px) {
+  .st-wrap.st-wrap { max-width: min(1860px, 100%) !important; padding: 0 12px; }
+  .st-wrap .mb-2.shrink-0, .st-wrap > div:first-child { margin-bottom: 8px !important; }
+  .st-c.st-c {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(380px, 1.08fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    flex: 0 1 620px !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    align-content: start;
+  }
+  .st-c.st-c > div { order: 0 !important; grid-column: auto !important; grid-row: auto !important; }
+  /* Dışa/İçe aktar/Sıfırla: üç kart da ayrı hücre olsun */
+  .st-c.st-c > div:has([onclick^="exportJSON"]) { display: contents !important; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) > div { min-width: 0; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) > div:nth-child(1) { order: 10 !important; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) > div:nth-child(2) { order: 11 !important; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) > div:nth-child(3) { order: 12 !important; }
+  /* Sıralama: günlük kullanım üstte, yönetim/tehlikeli altta */
+  .st-c.st-c > .gte-card { order: 1 !important; }
+  .st-c.st-c > div:has([onclick^="toggleTheme"]) { order: 2 !important; }
+  .st-c.st-c > div:has(.rounded-full.h-1\.5) { order: 3 !important; }
+  .st-c.st-c > div:has(>button[onclick^="tcOpen"]) { order: 4 !important; }
+  .st-c.st-c > div:has(>button[onclick^="loOpen"]) { order: 5 !important; }
+  .st-c.st-c > div:has(>button[onclick^="xcOpen"]) { order: 6 !important; }
+  .st-c.st-c > div:has(>button[onclick*="Cloud"]), .st-c.st-c > div:has(>button[onclick*="Google"]) { order: 7 !important; }
+  .st-c.st-c > div:has([onclick^="switchCareerSlot"]) { order: 8 !important; }
+  .st-c.st-c > .st-undo { order: 9 !important; }
+  /* Sağ panel: tüm satırlar boyunca uzanır, içeriği kendi içinde kayar (satır yüksekliğini etkilemez) */
+  .st-c.st-c > .gth-card {
+    order: 20 !important; grid-column: 4 !important; grid-row: 1 / span 4 !important;
+    contain: size; overflow-y: auto; overflow-x: hidden; min-height: 0;
+    scrollbar-width: thin; scrollbar-color: #475569 transparent;
+  }
+  /* Kartlar: aynı satırda eşit yükseklik, içerik dikeyde ortalı */
+  .st-c.st-c > div:not(.gth-card) { display: flex; flex-direction: column; justify-content: center; align-content: center; }
+  .st-c.st-c > div:not(.gth-card):has(>button) { display: grid !important; align-content: center; row-gap: 2px; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) { display: contents !important; }
+  .st-c.st-c > div:has([onclick^="exportJSON"]) > div { align-self: stretch; }
+}
+@media (min-width: 1680px) {
+  /* Depolama: başlık tek satır, değer küçük */
+  .st-c.st-c > div:has(.rounded-full.h-1\.5) > div:first-child { flex-direction: column; align-items: flex-start !important; gap: 3px; }
+  .st-c.st-c > div:has(.rounded-full.h-1\.5) .font-mono, .st-c.st-c > div:has(.rounded-full.h-1\.5) [class*="mono"] { font-size: 11px !important; }
+  /* Kayıt slotları: tek satır etiket */
+  .st-c.st-c button[onclick^="switchCareerSlot"] { white-space: nowrap; font-size: 11px !important; letter-spacing: 0; padding: 6px 6px !important; gap: 6px !important; }
+  .st-c.st-c button[onclick^="switchCareerSlot"] * { white-space: nowrap; letter-spacing: 0 !important; }
+}
+@media (min-width: 1680px) and (max-height: 760px) {
+  .st-c.st-c { gap: 6px !important; padding: 8px !important; }
+}
