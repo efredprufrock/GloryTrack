@@ -5885,6 +5885,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             return {
                 team, season, all: rec(played), s: rec(ss),
                 seasons: seasonsList.map(sn => Object.assign({ s: sn }, rec(played.filter(x => x.m.season === sn)))).filter(x => x.n > 0),
+                                ssList: ss.map(x => ({ r: x.r, gf: x.gf, ga: x.ga, opp: x.opp })),
                 gf: ss.reduce((a, x) => a + x.gf, 0), gaT: ss.reduce((a, x) => a + x.ga, 0),
                 cs: ss.filter(x => x.ga === 0).length,
                 home: rec(ss.filter(x => x.h)), away: rec(ss.filter(x => !x.h)),
@@ -5923,24 +5924,28 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const strHtml = `<div class="hss-box hss-sq"><div class="hss-lab">${L('Kadro gücü', 'Squad strength')} <em>${L('ort. OVR', 'avg OVR')}${D.str.all !== null ? ` · <b style="color:${oc(D.str.all)}">${D.str.all}</b>` : ''}</em></div>
                 <div class="hss-sqg">${D.str.map(g => `<div class="hss-sqc" title="${g.n} ${L('oyuncu', 'players')}"><span>${SL[g.k]}</span><b style="color:${oc(g.avg)}">${g.avg !== null ? g.avg : '–'}</b><i><u style="width:${g.avg !== null ? Math.max(4, Math.min(100, (g.avg - 40) / 59 * 100)) : 0}%;background:${oc(g.avg)}"></u></i></div>`).join('')}</div></div>`;
             // Sezonluk form dalgası: her sezonun maç başı puan ortalaması (Form Wave'in sezon sezon versiyonu)
-            const careerWave = (() => {
-                const R = D.seasons || [], n = R.length; if (n < 2) return '';
-                const W = 300, H = 40, X = (i) => i / (n - 1) * W, Y = (v) => H - 3 - v / 3 * (H - 8), f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
-                const ptsS = R.map((x, i) => `${X(i).toFixed(1)},${Y(x.ppg).toFixed(1)}`);
-                let hi = 0, lo = 0; R.forEach((x, i) => { if (x.ppg > R[hi].ppg) hi = i; if (x.ppg < R[lo].ppg) lo = i; });
-                const ay = Y(D.all.ppg).toFixed(1), pct = (i) => (X(i) / W * 100).toFixed(2), py = (v) => (Y(v) / H * 100).toFixed(2);
-                const dots = R.map((x, i) => (i === hi || i === lo) ? '' : `<i class="hss-wd" style="left:${pct(i)}%;top:${py(x.ppg)}%" title="${esc(x.s)} · ${f2(x.ppg)}"></i>`).join('');
-                const lab = n <= 8 ? R.map((x, i) => `<span style="left:${pct(i)}%">${esc(x.s)}</span>`).join('') : `<span style="left:0">${esc(R[0].s)}</span><span style="left:100%">${esc(R[n - 1].s)}</span>`;
-                return `<div class="hss-wv"><div class="ss-wave"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-                        <defs><linearGradient id="hssWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".5"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>
+                        // Sezon dalgası: oynanan sezonun son 5 maç puan ortalaması, maç maç + altta maç sonuç çizgileri
+            const seasonWave = (() => {
+                const P = D.ssList || [], n = P.length, f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+                const head = `<div class="hss-lab">${L('Form dalgası · son 5 maç puan ort.', 'Form wave · rolling 5-game ppg')} <em>${esc(D.season || '')}</em></div>`;
+                if (n < 3) return `<div class="hss-box hss-car hss-sw">${head}<div class="hss-none" style="margin-top:6px">${L('Dalga için en az 3 maç gerekli.', 'At least 3 games needed.')}</div></div>`;
+                const pt = (x) => x.r === 'W' ? 3 : x.r === 'D' ? 1 : 0;
+                const roll = P.map((x, i) => { const w = P.slice(Math.max(0, i - 4), i + 1); return w.reduce((a, y) => a + pt(y), 0) / w.length; });
+                const W = 300, H = 56, X = (i) => n > 1 ? i / (n - 1) * W : W / 2, Y = (v) => H - 3 - v / 3 * (H - 8);
+                const ptsS = roll.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
+                const st0 = Math.min(4, n - 1), win = roll.slice(st0), hi = st0 + win.indexOf(Math.max(...win)), lo = st0 + win.indexOf(Math.min(...win));
+                const avg = D.s.ppg, ay = Y(avg).toFixed(1), py = (v) => (Y(v) / H * 100).toFixed(2), px = (i) => (X(i) / W * 100).toFixed(2);
+                return `<div class="hss-box hss-car hss-sw">${head}
+                    <div class="ss-wave"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+                        <defs><linearGradient id="hssWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>
                         <line x1="0" x2="${W}" y1="${Y(2).toFixed(1)}" y2="${Y(2).toFixed(1)}" class="g"/><line x1="0" x2="${W}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" class="g"/>
                         <path d="M0,${H} L${ptsS.join(' L')} L${W},${H} Z" fill="url(#hssWg)"/>
                         <line x1="0" x2="${W}" y1="${ay}" y2="${ay}" class="avg"/>
                         <polyline points="${ptsS.join(' ')}" class="ln"/></svg>
-                        ${dots}<i class="ss-wdot hi" style="left:${pct(hi)}%;top:${py(R[hi].ppg)}%"></i><i class="ss-wdot lo" style="left:${pct(lo)}%;top:${py(R[lo].ppg)}%"></i>
+                        <i class="ss-wdot hi" style="left:${px(hi)}%;top:${py(roll[hi])}%"></i><i class="ss-wdot lo" style="left:${px(lo)}%;top:${py(roll[lo])}%"></i>
                         <span class="ss-wy" style="top:${py(3)}%">3</span><span class="ss-wy" style="top:${py(2)}%">2</span><span class="ss-wy" style="top:${py(1)}%">1</span></div>
-                    <div class="hss-wx">${lab}</div>
-                    <div class="ss-wleg"><span><b class="hi"></b>${L('Zirve', 'Peak')} <em>${f2(R[hi].ppg)}</em> · ${esc(R[hi].s)}</span><span><b class="lo"></b>${L('Dip', 'Low')} <em>${f2(R[lo].ppg)}</em> · ${esc(R[lo].s)}</span><span><b class="av"></b>${L('Kariyer ort.', 'Career avg')} <em>${f2(D.all.ppg)}</em></span></div></div>`;
+                    <div class="ss-wstrip">${P.map(x => `<i class="${x.r}" title="${esc(x.opp)} ${x.gf}-${x.ga}"></i>`).join('')}</div>
+                    <div class="ss-wleg"><span><b class="hi"></b>${L('Zirve', 'Peak')} <em>${f2(roll[hi])}</em> · ${L('maç', 'game')} ${hi + 1}</span><span><b class="lo"></b>${L('Dip', 'Low')} <em>${f2(roll[lo])}</em> · ${L('maç', 'game')} ${lo + 1}</span><span><b class="av"></b>${L('Sezon ort.', 'Season avg')} <em>${f2(avg)}</em></span></div></div>`;
             })();
                 setTimeout(homeStatsFit, 0);
             return `<div id="hss-root" class="hss">
@@ -5950,12 +5955,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                     <div class="hss-box"><div class="hss-lab">${L('Gol A:Y', 'Goals F:A')}</div><div class="hss-v">${D.gf}<i>:</i>${D.gaT}</div><div class="hss-sub ${gd > 0 ? 'pos' : gd < 0 ? 'neg' : ''}">${gd > 0 ? '+' : ''}${gd} · ${s.n ? (D.gf / s.n).toFixed(1) : '0'}/${L('maç', 'g')}</div></div>
                     <div class="hss-box"><div class="hss-lab">${L('Gol yemeden', 'Clean sheets')}</div><div class="hss-v">${D.cs}</div><div class="hss-sub">${s.n ? '%' + Math.round(D.cs / s.n * 100) : '–'} ${L('maçta', 'of games')}</div></div>
                 </div>
-                <div class="hss-box hss-car">
-                    <div class="hss-lab">${L('Teknik direktör kariyeri', 'Managerial career')} <em>${L('tüm sezonlar', 'all seasons')}</em></div>
-                    <div class="hss-cr"><b>${D.all.n}</b> ${L('maç', 'games')}<span class="W">${D.all.w}${LT.W}</span><span class="D">${D.all.d}${LT.D}</span><span class="L">${D.all.l}${LT.L}</span><span class="${ppgCls(D.all)}">${ppg(D.all)} ${L('puan/maç', 'ppg')}</span><span>%${D.all.wr}</span></div>
-                    ${bar(D.all)}
-                    ${careerWave}
-                </div>
+                ${seasonWave}
                 <div class="hss-ms3">
                     ${match(L('En farklı galibiyet', 'Biggest win'), D.bigWin, 'W')}
                     ${match(L('En farklı mağlubiyet', 'Heaviest defeat'), D.bigLoss, 'L')}

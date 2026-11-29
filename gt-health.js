@@ -12,7 +12,7 @@
     // ---- 1) geri alma geçmişi: Veri Girişi alanları da izlensin ----
     try {
         if (typeof HIST_LABELS === 'object' && HIST_LABELS) {
-            Object.assign(HIST_LABELS, { entryFlags: 'Veri girişi işaretleri', topPlayers: 'Gol/asist kralları', tablesSnap: 'Aralık tabloları', deletedCols: 'Silinen sütunlar', nameAlias: 'Oyuncu eşleştirmeleri', leagueAlias: 'Lig sözlüğü' });
+            Object.assign(HIST_LABELS, { entryFlags: 'Veri girişi işaretleri', topPlayers: 'Gol/asist kralları', tablesSnap: 'Aralık tabloları', deletedCols: 'Silinen sütunlar', nameAlias: 'Oyuncu eşleştirmeleri', teamAlias: 'Takım adı eşleştirmeleri', prov: 'Geçici tablo işaretleri', leagueAlias: 'Lig sözlüğü' });
         }
     } catch (e) {}
 

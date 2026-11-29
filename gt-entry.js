@@ -11,6 +11,7 @@
     window.gtEntryFlags = window.gtEntryFlags || {}; window.gtDeletedCols = window.gtDeletedCols || [];
     window.gtTopPlayers = window.gtTopPlayers || {};
     window.gtTables = window.gtTables || {}; window.gtNameAlias = window.gtNameAlias || {};
+    window.gtTeamAlias = window.gtTeamAlias || {};
     window.gtProv = window.gtProv || { pyr: {}, eu: {} };   // 31 Aralık tablolarından siteye yazılan GEÇİCİ veri işaretleri (sezon sonu girişi gelince silinir)
     let sel = { s: null, c: 's2' };
     let openKey = null, aiKey = null, aiTxt = '', aiPrev = null, aiMsg = '';
@@ -18,11 +19,11 @@
     // ---- kalıcılık: kariyer verisine ve buluta eşlik eder ----
     if (typeof window.getAllData === 'function') {
         const o = window.getAllData;
-        window.getAllData = function () { const d = o.apply(this, arguments); try { d.entryFlags = window.gtEntryFlags; d.topPlayers = window.gtTopPlayers; d.tablesSnap = window.gtTables; d.deletedCols = window.gtDeletedCols; d.leagueAlias = window.gtLeagueAlias; d.nameAlias = window.gtNameAlias; d.prov = window.gtProv; } catch (e) {} return d; };
+        window.getAllData = function () { const d = o.apply(this, arguments); try { d.entryFlags = window.gtEntryFlags; d.topPlayers = window.gtTopPlayers; d.tablesSnap = window.gtTables; d.deletedCols = window.gtDeletedCols; d.leagueAlias = window.gtLeagueAlias; d.nameAlias = window.gtNameAlias; d.prov = window.gtProv; d.teamAlias = window.gtTeamAlias; } catch (e) {} return d; };
     }
     if (typeof window.applyLoadedData === 'function') {
         const o = window.applyLoadedData;
-        window.applyLoadedData = function (data) { const r = o.apply(this, arguments); try { window.gtNameAlias = (data && data.nameAlias && typeof data.nameAlias === 'object' && !Array.isArray(data.nameAlias)) ? data.nameAlias : {}; window.gtProv = (data && data.prov && typeof data.prov === 'object' && data.prov.pyr && data.prov.eu) ? data.prov : { pyr: {}, eu: {} }; window.gtLeagueAlias = (data && data.leagueAlias && typeof data.leagueAlias === 'object' && !Array.isArray(data.leagueAlias)) ? data.leagueAlias : { 'superliga': 'Romanian Superliga', 'swiss super league': 'Swiss League' }; window.gtEntryFlags = (data && data.entryFlags && typeof data.entryFlags === 'object') ? data.entryFlags : {}; window.gtTopPlayers = (data && data.topPlayers && typeof data.topPlayers === 'object') ? data.topPlayers : {}; window.gtTables = (data && data.tablesSnap && typeof data.tablesSnap === 'object') ? data.tablesSnap : {}; ; window.gtDeletedCols = Array.isArray(data && data.deletedCols) ? data.deletedCols : [] } catch (e) {} return r; };
+        window.applyLoadedData = function (data) { const r = o.apply(this, arguments); try { window.gtNameAlias = (data && data.nameAlias && typeof data.nameAlias === 'object' && !Array.isArray(data.nameAlias)) ? data.nameAlias : {}; window.gtProv = (data && data.prov && typeof data.prov === 'object' && data.prov.pyr && data.prov.eu) ? data.prov : { pyr: {}, eu: {} }; window.gtTeamAlias = (data && data.teamAlias && typeof data.teamAlias === 'object' && !Array.isArray(data.teamAlias)) ? data.teamAlias : {}; window.gtLeagueAlias = (data && data.leagueAlias && typeof data.leagueAlias === 'object' && !Array.isArray(data.leagueAlias)) ? data.leagueAlias : { 'superliga': 'Romanian Superliga', 'swiss super league': 'Swiss League' }; window.gtEntryFlags = (data && data.entryFlags && typeof data.entryFlags === 'object') ? data.entryFlags : {}; window.gtTopPlayers = (data && data.topPlayers && typeof data.topPlayers === 'object') ? data.topPlayers : {}; window.gtTables = (data && data.tablesSnap && typeof data.tablesSnap === 'object') ? data.tablesSnap : {}; ; window.gtDeletedCols = Array.isArray(data && data.deletedCols) ? data.deletedCols : [] } catch (e) {} return r; };
     }
     const flagged = (s, c, k) => !!(window.gtEntryFlags[s] && window.gtEntryFlags[s][c] && window.gtEntryFlags[s][c][k]);
     function toggleFlag(s, c, k) {
@@ -188,7 +189,8 @@
         const act = (a, k, ctx) => a === 'birthopen' ? `<button class="gte-btn g" onclick="gtEntryBirth('${ctx}')">${L('Gir', 'Enter')}</button>` : ['ai', 'dev'].includes(a) ? `<button class="gte-btn g" onclick="gtEntryAi('${k}')">${aiKey === k ? L('Kapat', 'Close') : L('Gir', 'Enter')}</button>` : a === 'inline' ? `<button class="gte-btn g" onclick="gtEntryOpenItem('${k}')">${openKey === k ? L('Kapat', 'Close') : L('Gir', 'Enter')}</button>` : `<button class="gte-btn g" onclick="gtEntryGo('${a}')">${L('Doldur', 'Fill in')}</button>`;
         const list = r.it.length ? r.it.map(o => {
             const dot = o.state === 'ok' ? 'ok' : o.state === 'flag' ? 'no' : 'wr';
-            const right = o.state === 'ok' ? `<span class="gte-pill ok">${L('Tamam', 'Done')}</span>`
+            const redo = o.act === 'birthopen' ? `gtEntryBirth('${o.ctx}')` : ['ai', 'dev'].includes(o.act) ? `gtEntryAi('${o.key}')` : o.act === 'inline' ? `gtEntryOpenItem('${o.key}')` : `gtEntryGo('${o.act}')`;
+            const right = o.state === 'ok' ? `<button class="gte-pill ok gte-redo" onclick="${redo}" title="${E(L('Tekrar veri girişi yap', 'Enter data again'))}">${L('Tamam', 'Done')}</button>`
                 : o.state === 'flag' ? `<button class="gte-btn" onclick="gtEntryFlag('${o.key}')">${L('Geri al', 'Undo')}</button>`
                     : `${act(o.act, o.key, o.ctx)}<button class="gte-btn" onclick="gtEntryFlag('${o.key}')" title="${E(L('Eksik sayma', 'Do not count as missing'))}">${L('Bu sezon yok', 'None')}</button>`;
             const okInline = o.act === 'inline' && o.state !== 'flag';
@@ -308,6 +310,51 @@
         if (o.key === 'transfer') return `${head('Ekteki EA FC 26 kariyer modu ekran görüntüleri/videosundan kendi takımımın yaptığı transferleri oku (gelenler ve gidenler).')}\n- direction: "in" (gelen) veya "out" (giden).\n- kind: "sale" (satış/alım), "loan" (kiralık) veya "free" (bedelsiz).\n- fee: euro cinsinden tam sayı (örn. 1,65 milyon € için 1650000). Bedelsiz veya kiralık ise 0.\n- pos: ${POS} değerlerinden biri.\n- team: karşı takımın adı (gelen oyuncunun geldiği, giden oyuncunun gittiği takım).\n\nBeklenen biçim (örnek):\n${JSON.stringify({ type: 'transfers', season: sel.s, transfers: [{ direction: 'in', name: 'Oyuncu Adı', pos: 'CM', age: 24, ovr: 72, team: 'Eski Takım', fee: 350000, kind: 'sale' }, { direction: 'out', name: 'Diğer Oyuncu', pos: 'ST', age: 29, ovr: 70, team: 'Yeni Takım', fee: 0, kind: 'free' }] }, null, 2)}`;
         return '';
     }
+
+    // ================= TAKIM ADLARI: toplu girişte sitedeki (veritabanı) biçime çevir =================
+    // "SSC Napoli" -> "Napoli", "Nott'm Forest" -> "Nottingham Forest" ...
+    // Sıra: senin eşleştirmelerin > sitedeki takma ad listesi (teamCanon) > birebir ad > önek/ek temizleyerek tekil eşleşme.
+    // Hiçbiri tutmazsa ad olduğu gibi bırakılır ve önizlemede "tanınmayan takım" olarak, elle eşleştirmen için listelenir.
+    const TN_STRIP = new Set(['fc', 'afc', 'ssc', 'sc', 'ac', 'as', 'cf', 'cd', 'ud', 'rc', 'rcd', 'ss', 'us', 'sd', 'ca', 'cp', 'club', 'calcio', 'the', 'de', 'del', 'la', 'le', 'sv', 'fk', 'sk', 'bk', 'ik', 'kv', 'krc', 'ksv', 'rsc', 'fsv', 'tsv', 'vfl']);
+    const TN_MAP = { nottm: 'nottingham', nott: 'nottingham', utd: 'united', munchen: 'munich', man: 'manchester', intl: 'international', saint: 'st' };
+    const tnNorm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase().replace(/['’`´.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const tnToks = x => { const t = tnNorm(x).split(' ').filter(Boolean).map(w => TN_MAP[w] || w).filter(w => !/^\d+$/.test(w)); const k = t.filter(w => !TN_STRIP.has(w)); return k.length ? k : t; };
+    let tnIdx = null, tnLen = -1;
+    function tnBuild() {
+        const db = typeof FC26_TEAM_DATABASE !== 'undefined' ? FC26_TEAM_DATABASE : [];
+        if (tnIdx && tnLen === db.length) return tnIdx;
+        const exact = new Map(), byKey = new Map(), list = [];
+        db.forEach(t => { const n = typeof t === 'string' ? t : t && t.name; if (!n) return; const nn = tnNorm(n); if (!exact.has(nn)) exact.set(nn, n); const k = tnToks(n).join(' '); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(n); list.push({ n, t: tnToks(n) }); });
+        tnLen = db.length; return (tnIdx = { exact, byKey, list });
+    }
+    let tnRen = [], tnUnk = [];
+    function ct(name) {
+        const raw = String(name == null ? '' : name).trim(); if (!raw) return raw;
+        const I = tnBuild(), nn = tnNorm(raw); let out = null;
+        const ua = window.gtTeamAlias[nn]; if (ua) out = ua;
+        if (!out && typeof teamCanon === 'function') { const c = teamCanon(raw); if (c && c !== raw) out = c; }
+        if (!out && I.exact.has(nn)) out = I.exact.get(nn);
+        if (!out) { const q = tnToks(raw), k = q.join(' '), c = I.byKey.get(k); if (c && c.length === 1) out = c[0]; else if (c && c.length > 1) out = c.find(x => tnNorm(x) === nn) || null;
+            if (!out && q.length > 1) { const pre = I.list.filter(x => x.t.length < q.length && x.t.every((w, i) => q[i] === w) && x.t.join('').length >= 5); const mx = pre.reduce((a, x) => Math.max(a, x.t.length), 0), top = pre.filter(x => x.t.length === mx); if (top.length === 1) out = top[0].n; } }
+        if (out && out !== raw) { if (!tnRen.some(x => x.from === raw)) tnRen.push({ from: raw, to: out }); return out; }
+        if (!out && !I.exact.has(nn) && !tnUnk.includes(raw)) tnUnk.push(raw);
+        return out || raw;
+    }
+    window.gtCanonTeam = ct;
+    // Yapay zekanın verdiği JSON içindeki takım adlarını (tablolar, kupa sonuçları, transferler) çevirir
+    function canonJ(d) {
+        if (!d || typeof d !== 'object') return d;
+        if (d.leagues && typeof d.leagues === 'object') Object.keys(d.leagues).forEach(k => { const a = d.leagues[k]; if (Array.isArray(a)) d.leagues[k] = a.map(x => typeof x === 'string' ? ct(x) : (x && typeof x === 'object') ? Object.assign({}, x, x.team !== undefined ? { team: ct(x.team) } : (x.name !== undefined ? { name: ct(x.name) } : {})) : x); });
+        if (Array.isArray(d.results)) d.results.forEach(x => { if (x && x.champion) x.champion = ct(x.champion); if (x && x.runnerUp) x.runnerUp = ct(x.runnerUp); });
+        if (Array.isArray(d.transfers)) d.transfers.forEach(x => { if (x && x.team) x.team = ct(x.team); });
+        return d;
+    }
+    window.gtEntryTeamLink = (i, val) => {
+        const u = aiPrev && aiPrev.unk && aiPrev.unk[i], v = String(val || '').trim(); if (!u || !v) return;
+        window.gtTeamAlias[tnNorm(u)] = v;
+        try { saveToLocalStorage(); } catch (e) {}
+        window.gtEntryAiPreview();
+    };
     function parseAi(txt) {
         let t = String(txt || '').trim().replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '');
         const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i < 0 || j <= i) throw new Error(L('JSON bulunamadı. Yapay zekanın cevabını olduğu gibi yapıştır.', 'No JSON found.'));
@@ -476,6 +523,8 @@
             ${pv.rows.slice(0, 60).map(r => `<div class="gte-pl${r.same ? ' same' : ''}"><span>${r.txt}</span><span class="gte-sub">${E(r.chg)}</span></div>`).join('')}
             ${pv.rows.length > 60 ? `<div class="gte-sub">+${pv.rows.length - 60}…</div>` : ''}
             ${pv.skip.map(x => `<div class="gte-pl sk"><span>${E(x)}</span></div>`).join('')}
+            ${(pv.ren || []).length ? `<div class="gte-ph">${L('Takım adları sitedeki biçime çevrildi', 'Team names converted to the site format')}</div><div class="gte-sub" style="padding:2px 4px 6px">${pv.ren.map(x => E(x.from) + ' → <b>' + E(x.to) + '</b>').join(' · ')}</div>` : ''}
+            ${(pv.unk || []).length ? `<div class="gte-ph">${L('Sitede bulunamayan takım adları (eşleştir ya da olduğu gibi bırak)', 'Team names not found on the site (link or keep as is)')}</div>` + pv.unk.map((u, i) => `<div class="gte-pl"><span>${E(u)}</span><input class="gte-sel" list="global-team-datalist" placeholder="${E(L('Sitedeki adı seç…', 'Pick site name…'))}" onchange="gtEntryTeamLink(${i},this.value)"></div>`).join('') : ''}
             ${(pv.unm || []).length ? `<div class="gte-ph">${L('Eşleşmeyen isimleri bağla', 'Link unmatched names')}</div>` + pv.unm.map((u, i) => `<div class="gte-pl"><span>${E(u.name)}</span><select class="gte-sel" onchange="gtEntryLink(${i},this.value)"><option value="">${L('— oyuncu seç', '— pick player')}</option>${u.list.filter(p => p && p.name && !p.isArchived && !p.isPromoted).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(p => `<option value="${E(p.id)}">${E(p.name)}</option>`).join('')}</select></div>`).join('') : ''}
             <div class="gte-ef"><span></span><button class="gte-btn g" onclick="gtEntryAiApply()" ${pv.rows.length ? '' : 'disabled'}>${L('Uygula', 'Apply')}</button></div></div>` : '';
         const step1 = o.noprompt
@@ -527,7 +576,7 @@
     };
     window.gtEntryAiPreview = () => {
         const o = itemsFor(sel.s, sel.c).find(x => x.key === aiKey); if (!o) return;
-        aiMsg = ''; aiPrev = null; unmatched = [];
+        aiMsg = ''; aiPrev = null; unmatched = []; tnRen = []; tnUnk = [];
         if (o.key === 'dev' || o.key === 'dev_ac') {
             try {
                 const d = parseAi(aiTxt); if (!Array.isArray(d.players)) throw new Error(L('"players" listesi bulunamadı.', 'No "players" list.'));
@@ -540,7 +589,7 @@
                 return;
             } catch (e) { aiMsg = e.message || String(e); render(); return; }
         }
-        try { aiPrev = buildPrev(o, o.noprompt ? { text: aiTxt } : parseAi(aiTxt)); aiPrev.unm = unmatched.slice(); } catch (e) { aiMsg = e.message || String(e); }
+        try { aiPrev = buildPrev(o, o.noprompt ? { text: aiTxt } : canonJ(parseAi(aiTxt))); aiPrev.unm = unmatched.slice(); aiPrev.ren = tnRen.slice(); aiPrev.unk = tnUnk.slice(); } catch (e) { aiMsg = e.message || String(e); }
         const sc = document.querySelector('.gte-body').scrollTop; render(); document.querySelector('.gte-body').scrollTop = sc;
     };
     window.gtEntryAiApply = () => {

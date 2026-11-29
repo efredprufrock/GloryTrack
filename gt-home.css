@@ -104,11 +104,7 @@
 .gt-tp .gt-tp-r.us .fa-futbol { color: #34d399; } .gt-tp .gt-tp-r.op .fa-futbol { color: #f87171; }
 .gt-tp .fa-shoe-prints { color: #60a5fa; margin-left: 4px; } .gt-tp .gt-tp-a { color: #93c5fd; }
 
-/* Sezon Özeti: sezonluk form dalgası (Teknik direktör kariyeri kartı içinde) */
-.hss-wv { margin-top: 6px; }
-.hss-wv .ss-wave { height: 40px; margin: 2px 0 0 12px; }
-.hss-wv .hss-wd { position: absolute; width: 5px; height: 5px; border-radius: 50%; transform: translate(-50%, -50%); background: #a78bfa; }
-.hss-wx { position: relative; height: 11px; margin: 3px 0 0 12px; }
-.hss-wx span { position: absolute; transform: translateX(-50%); font-size: 8px; font-weight: 800; color: #64748b; white-space: nowrap; }
-.hss-wx span:first-child { transform: none; } .hss-wx span:last-child:not(:first-child) { transform: translateX(-100%); }
-.hss-wv .ss-wleg { margin-top: 3px; gap: 2px 12px; }
+/* Sezon Özeti: sezon form dalgası (maç maç renkli çizgilerle) */
+.hss-sw .ss-wave { height: 56px; margin: 4px 0 0 12px; }
+.hss-sw .ss-wstrip { margin-top: 6px; }
+.hss-sw .ss-wleg { margin-top: 5px; }
