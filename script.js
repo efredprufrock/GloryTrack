@@ -15577,7 +15577,7 @@ function renderFixturePanel() {
                             <td class="p-1 text-center w-16 hover:bg-slate-700/60 transition-colors" onclick="event.stopPropagation(); openMatchResultModal('${activeFixtureSeason}', '${m.id}')" title="Skoru gir / düzenle">
                                 <span class="score-display ${scoreBgClass} pointer-events-none inline-flex items-center justify-center font-black text-[11px] rounded px-1.5 py-0.5 border min-w-[44px] transition-colors">
                                     ${hsDisplay}<span class="px-0.5 opacity-50">:</span>${asDisplay}
-                                </span>
+                                </span>${window.gtPenTag ? window.gtPenTag(m) : ''}
                             </td>
                             <td class="p-1 text-left" title="${m.away || ''}">
                                 <div class="flex justify-start items-center h-full">
