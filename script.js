@@ -8501,6 +8501,21 @@ function renderTrophyCabinet() {
         // Ekrandaki (fotoğraf/video) değerler sitede 1 düşük tutulur: OVR, 6 ana özellik ve alt özellikler
         const ATTR_SHIFT = -1;
         function attrShift(x) { const n = parseInt(x); return isNaN(n) ? null : Math.max(1, n + ATTR_SHIFT); }
+                // Kaleci özelliklerinde anahtar adı farklılıklarını düzelt; eksik ana/alt değeri birbirinden tamamla.
+        function attrGkFix(v, p) {
+            const gk = String((v && v.pos) || (p && p.pos) || '').toUpperCase() === 'GK';
+            if (!gk || !v) return v;
+            const MA = { diving: 'div', handling: 'han', kicking: 'kic', reflexes: 'ref', speed: 'spd', positioning: 'gpo', pos: 'gpo', gkpos: 'gpo', gkpositioning: 'gpo', gk_pos: 'gpo', gkdiv: 'div', gkhan: 'han', gkkic: 'kic', gkref: 'ref' };
+            const SA = { diving: 'gkdiv', handling: 'gkhan', kicking: 'gkkic', reflexes: 'gkref', positioning: 'gkpos', pos: 'gkpos', gkpositioning: 'gkpos', gk_pos: 'gkpos', gk_diving: 'gkdiv', gk_handling: 'gkhan', gk_kicking: 'gkkic', gk_reflexes: 'gkref', div: 'gkdiv', han: 'gkhan', kic: 'gkkic', ref: 'gkref', gpo: 'gkpos' };
+            const m = {}, a = {};
+            Object.keys(v.m || {}).forEach(k => { const key = String(k).toLowerCase().replace(/[\s.-]+/g, ''); m[MA[key] || key] = v.m[k]; });
+            Object.keys(v.a || {}).forEach(k => { const key = String(k).toLowerCase().replace(/[\s.-]+/g, ''); a[SA[key] || key] = v.a[k]; });
+            [['div', 'gkdiv'], ['han', 'gkhan'], ['kic', 'gkkic'], ['ref', 'gkref'], ['gpo', 'gkpos']].forEach(([mk, sk]) => {
+                if ((m[mk] === undefined || m[mk] === null || m[mk] === '') && a[sk] !== undefined) m[mk] = a[sk];
+                if ((a[sk] === undefined || a[sk] === null || a[sk] === '') && m[mk] !== undefined) a[sk] = m[mk];
+            });
+            return Object.assign({}, v, { m, a });
+        }
         let attrImportRows = [];
         function attrNameScore(vid, site) {
             const a = psNorm(vid), b = psNorm(site);
@@ -8581,13 +8596,14 @@ function renderTrophyCabinet() {
             let n = 0, added = 0;
             attrImportRows.forEach((r, i) => {
                 if (r.pick === '__skip') return;
-                const v = r.v;
+                let v = r.v;
                 let p = squadData[ctx].find(x => x.id === r.pick);
                 if (r.pick === '__new') {
                     p = { id: 'p_' + Date.now() + '_' + i, pos: v.pos || 'CM', role: '', name: v.name, photoUrl: '', countryCode: '', joinAge: v.age || '', joinOvr: v.ovr || '', history: {} };
                     squadData[ctx].push(p); added++;
                 }
                 if (!p) return;
+                v = attrGkFix(v, p);
                 if (!p.attrs) p.attrs = {};
                 if (/^[lr]/i.test(v.foot || '')) p.foot = String(v.foot).toUpperCase()[0];
                 const num = o => { const out = {}; Object.keys(o || {}).forEach(k => { const x = attrShift(o[k]); if (x !== null) out[k] = x; }); return out; };

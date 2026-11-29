@@ -289,7 +289,7 @@
         if (o.key === 'dev' || o.key === 'dev_ac') {
             const names = nm(o.ctx), phase = o.ph;
             const m = ATTR_OUT.map(g => `"${g.k}": 0`).join(', '), a = ATTR_OUT.reduce((x, g) => x.concat(g.a.map(y => `"${y[0]}": 0`)), []).join(', '), ga = ATTR_GK.reduce((x, g) => x.concat(g.a.map(y => `"${y[0]}": 0`)), []).join(', ');
-            return `${head('Ekteki EA FC 26 kariyer modu "Development Plans" ekranlarından oyuncuların genel değerini ve özelliklerini oku. Her oyuncu için ayrı ekran olabilir.')}\n- name: oyuncunun adı; aşağıdaki kadro listesindeki yazımla birebir kullan (ekranda çoğu zaman sadece soyadı yazar).\n- ovr: ekranda büyük görünen genel değer. age: ekranda yoksa null yaz.${o.ctx === 'akademi' ? '\n- pot: oyuncunun güncel maksimum potansiyeli (POT). "55 - 84" gibi bir aralık görünüyorsa ÜST değeri (84) yaz; ekranda yoksa null.' : ''}\n- pos: mevki kodu, role: oyuncu rolü (ör. Inside Forward), sm: teknik hareket yıldızı (1-5), wf: zayıf ayak yıldızı (1-5), foot: "R" veya "L".\n- m: 6 ana özellik (pac, sho, pas, dri, def, phy). a: alt özellikler (aşağıdaki anahtarlarla). Kaleciler için kaleci anahtarlarını kullan. Göremediğin özelliği yazma.\n\nBeklenen biçim (örnek, tek oyuncu için):\n${JSON.stringify({ gt: 'attrs', v: 1, season: sel.s, phase, ctx: o.ctx, players: [{ name: names[0] || 'Oyuncu Adı', pos: 'LM', role: 'Inside Forward', age: null, ovr: 58, ...(o.ctx === 'akademi' ? { pot: 84 } : {}), sm: 3, wf: 4, foot: 'R', m: { pac: 71, sho: 46, pas: 52, dri: 59, def: 35, phy: 52 }, a: { acc: 67, spr: 75, fin: 43 } }] }, null, 2)}\n\nAlt özellik anahtarları (oyuncular): ${a}\nKaleci alt özellik anahtarları: ${ga}\n\nKadro listesi:\n${names.join('; ')}`;
+            return `${head('Ekteki EA FC 26 kariyer modu "Development Plans" ekranlarından oyuncuların genel değerini ve özelliklerini oku. Her oyuncu için ayrı ekran olabilir.')}\n- name: oyuncunun adı; aşağıdaki kadro listesindeki yazımla birebir kullan (ekranda çoğu zaman sadece soyadı yazar).\n- ovr: ekranda büyük görünen genel değer. age: ekranda yoksa null yaz.${o.ctx === 'akademi' ? '\n- pot: oyuncunun güncel maksimum potansiyeli (POT). "55 - 84" gibi bir aralık görünüyorsa ÜST değeri (84) yaz; ekranda yoksa null.' : ''}\n- pos: mevki kodu, role: oyuncu rolü (ör. Inside Forward), sm: teknik hareket yıldızı (1-5), wf: zayıf ayak yıldızı (1-5), foot: "R" veya "L".\n- m: 6 ana özellik (pac, sho, pas, dri, def, phy). a: alt özellikler (aşağıdaki anahtarlarla). Kaleciler (pos: \"GK\") için m içinde SADECE şu anahtarlar olur: div (DIVING), han (HANDLING), kic (KICKING), ref (REFLEXES), spd (SPEED), gpo (POSITIONING); a içinde de: ${ga} anahtarlarını kullan (gkpos = GK Pos., yani kalecinin POSITIONING değeri; gkdiv/gkhan/gkkic/gkref ana değerlerle aynıdır). Kalecide POSITIONING'i mutlaka yaz, atlama. Göremediğin özelliği yazma.\n\nBeklenen biçim (örnek, tek oyuncu için):\n${JSON.stringify({ gt: 'attrs', v: 1, season: sel.s, phase, ctx: o.ctx, players: [{ name: names[0] || 'Oyuncu Adı', pos: 'LM', role: 'Inside Forward', age: null, ovr: 58, ...(o.ctx === 'akademi' ? { pot: 84 } : {}), sm: 3, wf: 4, foot: 'R', m: { pac: 71, sho: 46, pas: 52, dri: 59, def: 35, phy: 52 }, a: { acc: 67, spr: 75, fin: 43 } }] }, null, 2)}\n\nAlt özellik anahtarları (oyuncular): ${a}\nKaleci alt özellik anahtarları: ${ga}\n\nKadro listesi:\n${names.join('; ')}`;
         }
         if (o.key === 'cups') {
             const ts = cupList().map(t => t.name);
@@ -755,7 +755,31 @@
     // Son sezonda 4 ligin sezon sonu tablosu (30 Haz) girilmediyse, lig tablolarından gelen otomatik şampiyon/ikinci kupa kutularına yazılmaz.
     // Eski sezonlar ve elle girilmiş kutular etkilenmez.
     const lastSeason = () => { const l = seasonsList || []; return l[l.length - 1]; };
-    const seasonEndDone = s => { if (window.gtProv.pyr[s]) return false; if (s !== lastSeason()) return true; try { return !!pyrFull(s); } catch (e) { return false; } };
+    // Son sezon ancak 30 Haz (s2) girişi yapıldıysa ya da lig tarihi elle tam girildiyse (işaret: entryFlags[s].s2._end) "bitmiş" sayılır.
+    const seasonEndDone = s => {
+        if (window.gtProv.pyr[s]) return false; if (s !== lastSeason()) return true;
+        try {
+            const f = window.gtEntryFlags[s] && window.gtEntryFlags[s].s2, t = window.gtTables[s] && window.gtTables[s].s2;
+            return !!(pyrFull(s) && ((f && Object.keys(f).length) || (t && Object.keys(t).length)));
+        } catch (e) { return false; }
+    };
+    // Sezon bitmeden Kupalar'a düşmüş otomatik lig 1.-2. kutularını temizle.
+    function sweepTrophies() {
+        try {
+            const ls = lastSeason(); if (!ls || seasonEndDone(ls) || !trophyData[ls]) return;
+            const gated = new Set((customTournamentsData && customTournamentsData[ls]) || []);
+            Object.keys(trophyData[ls]).forEach(id => {
+                const cell = trophyData[ls][id]; if (!cell) return;
+                const t = (tournamentsList || []).find(x => x.id === id);
+                const lg = t && gated.has(t.name) && !(Array.isArray(t.knockouts) && t.knockouts.find(k => k && (k.stage === 'Final' || k.stage === 'F')));
+                ['champion', 'runnerUp'].forEach(r => { if (cell[r] && cell[r].auto && (cell[r].src !== 'ct' || lg)) cell[r] = null; });
+                if (!cell.champion && !cell.runnerUp) delete trophyData[ls][id];
+            });
+        } catch (e) {}
+    }
+    window.gtSweepTrophies = sweepTrophies;
+    if (typeof window.renderTrophiesGrid === 'function') { const oG = window.renderTrophiesGrid; window.renderTrophiesGrid = function () { sweepTrophies(); return oG.apply(this, arguments); }; }
+    if (typeof window.renderTrophyCabinet === 'function') { const oK = window.renderTrophyCabinet; window.renderTrophyCabinet = function () { sweepTrophies(); return oK.apply(this, arguments); }; }
     window.gtSeasonEndDone = seasonEndDone;
     if (typeof window.euroSyncTrophies === 'function') {
         const oE = window.euroSyncTrophies;
@@ -789,7 +813,7 @@
     window.gtSyncSeasonTrophies = syncSeasonTrophies;
     if (typeof window.pyrEdSave === 'function') {
         const oS = window.pyrEdSave;
-        window.pyrEdSave = function () { const se = typeof pyrEd !== 'undefined' && pyrEd && pyrEd.season; const r = oS.apply(this, arguments); if (se) { delete window.gtProv.pyr[se]; syncSeasonTrophies(se); try { saveToLocalStorage(); } catch (e) {} } return r; };
+        window.pyrEdSave = function () { const se = typeof pyrEd !== 'undefined' && pyrEd && pyrEd.season; const r = oS.apply(this, arguments); if (se) { delete window.gtProv.pyr[se]; try { if (pyrFull(se)) { const f = window.gtEntryFlags[se] = window.gtEntryFlags[se] || {}; f.s2 = f.s2 || {}; f.s2._end = 1; } } catch (e) {} syncSeasonTrophies(se); try { saveToLocalStorage(); } catch (e) {} } return r; };
     }
 
     // ================= KUPALAR: silinen sütun otomatik geri gelmesin =================
