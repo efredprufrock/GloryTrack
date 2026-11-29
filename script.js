@@ -4864,7 +4864,7 @@ function handleFileUpload(event, type) {
             </div>
             <div class="flex items-center justify-center gap-2 sm:gap-3">
                 <img src="${homeLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
-                <span class="score-display ${resultClass ? 'score-' + resultClass.replace('frow-', '') : 'text-white'} text-sm sm:text-base font-black w-10 sm:w-14 text-center">${hs}:${as}</span>
+                <span class="score-display ${resultClass ? 'score-' + resultClass.replace('frow-', '') : 'text-white'} text-sm sm:text-base font-black w-10 sm:w-14 text-center">${hs}:${as}${window.gtPenBadge ? window.gtPenBadge(m) : ''}</span>
                 <img src="${awayLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
             </div>
             ${badgesHtml}
@@ -5724,7 +5724,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                     return `<span class="hlt-tm${right ? ' r' : ''}">${right ? img + nm : nm + img}</span>`;
                 };
                 const st = k.stage || '';
-                return `<div class="hlt-ko${st === 'Final' ? ' fin' : ''}"><span class="hlt-st">${esc(HOME_KO_SHORT[st] || st || '-')}</span>${side(h, k.homeLogo, hw, false)}<span class="hlt-sc ${res}">${score}</span>${side(a, k.awayLogo, aw, true)}</div>`;
+                return `<div class="hlt-ko${st === 'Final' ? ' fin' : ''}"><span class="hlt-st">${esc(HOME_KO_SHORT[st] || st || '-')}</span>${side(h, k.homeLogo, hw, false)}<span class="hlt-sc ${res}">${score}${window.gtPenBadgeKo ? window.gtPenBadgeKo(k, our) : ''}</span>${side(a, k.awayLogo, aw, true)}</div>`;
             }).join('');
             return `<div class="hlt-kos"><div class="hlt-kh"><i class="fa-solid fa-sitemap"></i> <span>Eleme Aşamaları</span></div>${rows}</div>`;
         }
@@ -15576,7 +15576,7 @@ function renderFixturePanel() {
                             </td>
                             <td class="p-1 text-center w-16 hover:bg-slate-700/60 transition-colors" onclick="event.stopPropagation(); openMatchResultModal('${activeFixtureSeason}', '${m.id}')" title="Skoru gir / düzenle">
                                 <span class="score-display ${scoreBgClass} pointer-events-none inline-flex items-center justify-center font-black text-[11px] rounded px-1.5 py-0.5 border min-w-[44px] transition-colors">
-                                    ${hsDisplay}<span class="px-0.5 opacity-50">:</span>${asDisplay}
+                                    ${hsDisplay}<span class="px-0.5 opacity-50">:</span>${asDisplay}${window.gtPenBadge ? window.gtPenBadge(m) : ''}
                                 </span>${window.gtPenTag ? window.gtPenTag(m) : ''}
                             </td>
                             <td class="p-1 text-left" title="${m.away || ''}">

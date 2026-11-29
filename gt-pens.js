@@ -12,6 +12,9 @@
 .gtp-row input{width:30px;background:transparent;border:0;outline:0;text-align:center;font-weight:900;font-size:14px;color:#fff;-moz-appearance:textfield}
 .gtp-row input::-webkit-outer-spin-button,.gtp-row input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .gtp-row span{color:#64748b;font-weight:900}
+.gtp-b{position:absolute;top:-6px;left:-6px;min-width:11px;height:11px;padding:0 2px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:900 7px/1 system-ui,sans-serif;font-style:normal;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:3;pointer-events:none}
+.gtp-b.w{background:#16a34a}.gtp-b.l{background:#dc2626}
+.score-display,.hlt-sc{position:relative}
 .gtp-tag{font-size:8px;font-weight:800;color:#fbbf24;margin-left:3px;white-space:nowrap}`;
     document.head.appendChild(css);
 
@@ -58,6 +61,33 @@
         };
     }
 
+    const ourName = n => { try { return n && (n === managedTeams.kulup.name || n === managedTeams.milli.name); } catch (e) { return false; } };
+    const mk = l => l ? `<i class="gtp-b ${l.toLowerCase()}" title="${L('Penaltılarla', 'On penalties')}">${l}</i>` : '';
+    // Berabere biten + penaltısı girilmiş maçta bizim takım için W/L (yoksa '')
+    window.gtPenLetter = m => {
+        if (!m) return '';
+        const n = v => (v === '' || v === null || v === undefined || isNaN(parseInt(v))) ? null : parseInt(v);
+        const h = n(m.homeScore), a = n(m.awayScore), ph = n(m.penHome), pa = n(m.penAway);
+        if (h === null || a === null || ph === null || pa === null || h !== a || ph === pa) return '';
+        const homeWon = ph > pa;
+        if (ourName(m.home)) return homeWon ? 'W' : 'L';
+        if (ourName(m.away)) return homeWon ? 'L' : 'W';
+        return '';
+    };
+    window.gtPenBadge = m => mk(window.gtPenLetter(m));
+    // Müsabakalar (eleme) satırı: iki ayak toplamı berabereyse penaltı kazananına göre
+    window.gtPenBadgeKo = (k, our) => {
+        if (!k) return '';
+        const n = v => (v === '' || v === null || v === undefined || isNaN(parseInt(v))) ? null : parseInt(v);
+        const h1 = n(k.homeScore), a1 = n(k.awayScore), h2 = n(k.homeScore2), a2 = n(k.awayScore2), ph = n(k.penHome), pa = n(k.penAway);
+        if (h1 === null || a1 === null || ph === null || pa === null || ph === pa) return '';
+        const l2 = h2 !== null && a2 !== null;
+        if (h1 + (l2 ? a2 : 0) !== a1 + (l2 ? h2 : 0)) return '';
+        const hw = ph > pa, nm = x => String(x || '').trim().toLowerCase(), o = nm(our);
+        if (o && nm(k.home) === o) return mk(hw ? 'W' : 'L');
+        if (o && nm(k.away) === o) return mk(hw ? 'L' : 'W');
+        return '';
+    };
     // Maç listesindeki skor hücresine "(p 4-3)" etiketi: render sonrası eklenir
     window.gtPenTag = m => (m && m.penHome !== undefined && m.penHome !== '' && m.penAway !== undefined && m.penAway !== '') ? `<span class="gtp-tag" title="${L('Penaltılar', 'Penalties')}">(${m.penHome}-${m.penAway}p)</span>` : '';
 })();

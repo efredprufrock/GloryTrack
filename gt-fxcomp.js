@@ -56,10 +56,12 @@
             if (ko.stage !== stage) { ko.stage = stage; tour.knockouts.splice(cur.i, 1); insertKo(tour, ko); moved = true; }
             ko.home = m.home || ''; ko.away = m.away || '';
             if (has(m.homeScore)) ko.homeScore = String(m.homeScore); if (has(m.awayScore)) ko.awayScore = String(m.awayScore);
+            if (has(m.penHome) && has(m.penAway)) { ko.penHome = String(m.penHome); ko.penAway = String(m.penAway); } else { delete ko.penHome; delete ko.penAway; }
             adv(tour); return 'updated';
         }
         if (cur) { cur.tour.knockouts.splice(cur.i, 1); adv(cur.tour); }
         const ko = { id: 'ko_fx_' + m.id, stage, home: m.home || '', away: m.away || '', homeScore: has(m.homeScore) ? String(m.homeScore) : '', awayScore: has(m.awayScore) ? String(m.awayScore) : '', fxId: m.id };
+        if (has(m.penHome) && has(m.penAway)) { ko.penHome = String(m.penHome); ko.penAway = String(m.penAway); }
         insertKo(tour, ko); adv(tour);
         return 'added';
     }
@@ -76,6 +78,8 @@
             if (m.away && ko.away !== m.away) { ko.away = m.away; ch = true; }
             if (hs !== null && ko.homeScore !== hs) { ko.homeScore = hs; ch = true; }
             if (as !== null && ko.awayScore !== as) { ko.awayScore = as; ch = true; }
+            if (has(m.penHome) && has(m.penAway)) { const ph = String(m.penHome), pa = String(m.penAway); if (ko.penHome !== ph || ko.penAway !== pa) { ko.penHome = ph; ko.penAway = pa; ch = true; } }
+            else if (has(ko.penHome) || has(ko.penAway)) { delete ko.penHome; delete ko.penAway; ch = true; }
         });
         if (ch) (allTours(season)).forEach(t => adv(t));
         return ch;
