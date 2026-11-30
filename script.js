@@ -4801,7 +4801,7 @@ function handleFileUpload(event, type) {
                     if (!isNaN(hsNum) && !isNaN(asNum)) {
                         if (isOurTeam(m.home)) ownLetter = hsNum > asNum ? 'W' : (hsNum < asNum ? 'L' : 'D');
                         else if (isOurTeam(m.away)) ownLetter = asNum > hsNum ? 'W' : (asNum < hsNum ? 'L' : 'D');
-                        if (ownLetter) resultClass = `frow-${ownLetter}`;
+                        if (ownLetter) { ownLetter = window.gtPenRes ? window.gtPenRes(m, ownLetter) : ownLetter; resultClass = `frow-${ownLetter}`; }
                     }
                 }
 
@@ -4828,6 +4828,7 @@ function handleFileUpload(event, type) {
                             else if (h_as < h_hs) res = 'L';
                         }
 
+                        res = window.gtPenRes ? window.gtPenRes(hm, res) : res;
                         let badgeGlow = 'shadow-sm';
                         if (idx === 0) {
                             if (res === 'W') badgeGlow = 'shadow-[0_0_8px_rgba(16,185,129,0.9)] scale-110 z-10 border border-white/50';
@@ -5849,7 +5850,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                 const hs = num(m.homeScore), as = num(m.awayScore);
                 if (hs === null || as === null) return null;
                 const gf = h ? hs : as, ga = h ? as : hs;
-                return { m, h, gf, ga, opp: h ? m.away : m.home, r: gf > ga ? 'W' : gf < ga ? 'L' : 'D' };
+                return { m, h, gf, ga, opp: h ? m.away : m.home, r: (window.gtPenRes || ((_m, x) => x))(m, gf > ga ? 'W' : gf < ga ? 'L' : 'D', h) };
             }).filter(Boolean);
             const rec = (arr) => {
                 const w = arr.filter(x => x.r === 'W').length, d = arr.filter(x => x.r === 'D').length, l = arr.filter(x => x.r === 'L').length, n = arr.length;
@@ -13074,6 +13075,7 @@ function renderQuickFixtureBar() {
             const isHome = isOurTeam(m.home), isAway = isOurTeam(m.away);
             if (isHome) resultLetter = hs > as ? 'W' : (hs < as ? 'L' : 'D');
             else if (isAway) resultLetter = as > hs ? 'W' : (as < hs ? 'L' : 'D');
+            if (resultLetter && window.gtPenRes) resultLetter = window.gtPenRes(m, resultLetter);
         }
         const scoreBgClass = resultLetter === 'W' ? 'bg-green-800 border-green-700 text-white' :
                               resultLetter === 'D' ? 'bg-yellow-600 border-yellow-500 text-white' :
@@ -14914,7 +14916,7 @@ function formatShortPlayerName(name) {
                 const h = us(m.home), hs = ssNum(m.homeScore), as = ssNum(m.awayScore);
                 if (hs === null || as === null) return null;
                 const gf = h ? hs : as, ga = h ? as : hs;
-                return { m, h, gf, ga, opp: h ? m.away : m.home, r: gf > ga ? 'W' : gf < ga ? 'L' : 'D', t: tourCanon(m.tournament || '') || ssL('Diğer', 'Other') };
+                return { m, h, gf, ga, opp: h ? m.away : m.home, r: (window.gtPenRes || ((_m, x) => x))(m, gf > ga ? 'W' : gf < ga ? 'L' : 'D', h), t: tourCanon(m.tournament || '') || ssL('Diğer', 'Other') };
             }).filter(Boolean);
             const rec = (a) => { const w = a.filter(x => x.r === 'W').length, d = a.filter(x => x.r === 'D').length, l = a.filter(x => x.r === 'L').length, n = a.length; return { w, d, l, n, ppg: n ? (3 * w + d) / n : 0, gf: a.reduce((s, x) => s + x.gf, 0), ga: a.reduce((s, x) => s + x.ga, 0), cs: a.filter(x => x.ga === 0).length }; };
             const streak = (ok) => { let b = 0, c = 0; P.forEach(x => { c = ok(x) ? c + 1 : 0; b = Math.max(b, c); }); return b; };
@@ -15454,6 +15456,7 @@ function renderFixturePanel() {
                         const isAway = isOurTeam(m.away);
                         if (isHome) resultLetter = hs > as ? 'W' : (hs < as ? 'L' : 'D');
                         else if (isAway) resultLetter = as > hs ? 'W' : (as < hs ? 'L' : 'D');
+                        if (resultLetter && window.gtPenRes) resultLetter = window.gtPenRes(m, resultLetter);
                     }
                     
                     const rowResultClass = resultLetter ? `frow-${resultLetter}` : '';
@@ -15862,6 +15865,7 @@ function renderFixturePanel() {
                                                     } else if (isOurTeam(aName)) {
                                                         matchResultLetter = asAgg > hsAgg ? 'W' : (asAgg < hsAgg ? 'L' : 'D');
                                                     }
+                                                    if (matchResultLetter === 'D' && typeof koPenWinner === 'function') { const _pw = koPenWinner(ko); if (_pw) matchResultLetter = ((_pw === 'h') === isOurTeam(hName)) ? 'W' : 'L'; }                                                    
                                                 }
                                             }
 
@@ -16535,6 +16539,7 @@ function renderFixturePanel() {
             else if (isAway) resultLetter = as > hs ? 'W' : (as < hs ? 'L' : 'D');
 
             // Maçın gidişatına göre kutu rengini ve hafif parlama efektini ayarla
+            if (resultLetter === 'D' && window.gtPenLive) resultLetter = window.gtPenLive(match, resultLetter);
             if (resultLetter === 'W') {
                 container.classList.add('bg-green-800', 'border-green-700', 'shadow-[0_0_15px_rgba(22,163,74,0.4)]');
             } else if (resultLetter === 'D') {
@@ -16612,7 +16617,8 @@ function renderFixturePanel() {
                 if (!isNaN(hs) && !isNaN(as)) {
                     if (isOurTeam(m.home)) resultLetter = hs > as ? 'W' : (hs < as ? 'L' : 'D');
                     else if (isOurTeam(m.away)) resultLetter = as > hs ? 'W' : (as < hs ? 'L' : 'D');
-                }
+                    if (resultLetter && window.gtPenRes) resultLetter = window.gtPenRes(m, resultLetter);
+                    }
                 const scoreBgClass = resultLetter === 'W' ? 'bg-green-800 border-green-700 text-white' :
                                      resultLetter === 'D' ? 'bg-yellow-600 border-yellow-500 text-white' :
                                      resultLetter === 'L' ? 'bg-red-800 border-red-700 text-white' :
@@ -16993,7 +16999,7 @@ function renderFixturePanel() {
                 if (!isNaN(tScore) && !isNaN(oScore)) {
                     if (tScore > oScore) matchResult = 'W';
                     else if (tScore < oScore) matchResult = 'L';
-                    else matchResult = 'D';
+                    else matchResult = window.gtPenRes ? window.gtPenRes(match, 'D') : 'D';
                 }
             }
 

@@ -63,7 +63,7 @@ body.theme-light .hts-nx,body.theme-light .hts-h{color:#7a6d63}`;
         ms.forEach(m => {
             if (!has(m.homeScore) || !has(m.awayScore)) return;
             const h = parseInt(m.homeScore), a = parseInt(m.awayScore), us = homeIsUs(m.home, our), f = us ? h : a, g = us ? a : h;
-            gf += f; ga += g; const r = f > g ? 'W' : f < g ? 'L' : 'D'; if (r === 'W') w++; else if (r === 'L') l++; else d++; form.push(r);
+            gf += f; ga += g; const r = window.gtPenRes ? window.gtPenRes(m, f > g ? 'W' : f < g ? 'L' : 'D', us) : (f > g ? 'W' : f < g ? 'L' : 'D'); if (r === 'W') w++; else if (r === 'L') l++; else d++; form.push(r);
         });
         const pld = w + d + l, nx = ms.find(m => !has(m.homeScore) || !has(m.awayScore));
         const showPts = tour.tableEnabled !== false;
