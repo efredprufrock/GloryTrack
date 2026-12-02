@@ -8499,8 +8499,8 @@ function renderTrophyCabinet() {
         function attrVal(snap, code, isMain) { if (!snap) return null; const v = isMain ? (snap.m || {})[code] : (snap.a || {})[code]; return (v === undefined || v === null || v === '') ? null : parseInt(v); }
 
         // ---------- Toplu ekleme (C) ----------
-        // Ekrandaki (fotoğraf/video) değerler sitede 1 düşük tutulur: OVR, 6 ana özellik ve alt özellikler
-        const ATTR_SHIFT = -1;
+        // Ekrandaki değerler olduğu gibi aktarılır (ATTR_SHIFT = 0).
+        const ATTR_SHIFT = 0;
         function attrShift(x) { const n = parseInt(x); return isNaN(n) ? null : Math.max(1, n + ATTR_SHIFT); }
                 // Kaleci özelliklerinde anahtar adı farklılıklarını düzelt; eksik ana/alt değeri birbirinden tamamla.
         function attrGkFix(v, p) {
@@ -8587,7 +8587,7 @@ function renderTrophyCabinet() {
             }).join('') + '</table>';
             attrImportRows.forEach(r => { if (!r.pick) r.pick = r.st === 'new' ? '__new' : '__skip'; });
             msg.className = 'cpw-msg ok';
-            msg.textContent = (en ? `${attrImportRows.length} players read. Check yellow rows, then Save.` : `${attrImportRows.length} oyuncu okundu. Sarı satırları kontrol edip Kaydet'e bas.`) + (en ? ' Values are saved 1 lower than on screen.' : ' Değerler ekrandakinden 1 düşük kaydedilir.');
+            msg.textContent = (en ? `${attrImportRows.length} players read. Check yellow rows, then Save.` : `${attrImportRows.length} oyuncu okundu. Sarı satırları kontrol edip Kaydet'e bas.`)  ;
             document.getElementById('ai-save').disabled = false;
         }
         function attrImportSave() {
