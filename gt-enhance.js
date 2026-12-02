@@ -13,7 +13,7 @@
 
     const isEn = () => { try { return typeof currentLang !== 'undefined' && currentLang === 'en'; } catch (e) { return false; } };
     const L = (tr, en) => (isEn() ? en : tr);
-    const PAGES = ['anasayfa', 'kupalar', 'maclar', 'kadro', 'ligtarihi', 'transfer', 'golasist', 'sezonlar', 'ayarlar'];
+    const PAGES = ['anasayfa', 'kupalar', 'maclar', 'kadro', 'ligtarihi', 'transfer', 'golasist', 'sezonlar', 'ayarlar', 'kariyer'];
 
     // ---------------- 1) Bildirimler ----------------
     const ICONS = { info: 'fa-circle-info', ok: 'fa-circle-check', warn: 'fa-triangle-exclamation', err: 'fa-circle-xmark' };
@@ -251,6 +251,32 @@
         return Object.keys(data).map(k => [k, sizeOf(data[k])]).sort((a, b) => b[1] - a[1]).slice(0, top || 6)
             .map(([k, n]) => `${k}: ${kb(n)} KB`).join('\n');
     }
+    // Oyuncu verisinin içini alan alan döker (hangi alan şişmiş?)
+    function squadBreakdown() {
+        const f = {}, h = {}; let players = 0;
+        Object.keys(squadData || {}).forEach(g => (squadData[g] || []).forEach(p => {
+            players++;
+            Object.keys(p).forEach(k => {
+                if (k === 'history' && p.history) {
+                    Object.keys(p.history).forEach(sn => { const d = p.history[sn] || {}; Object.keys(d).forEach(hk => { const x = hk.replace(/^(t1|s1|t2|s2)/, '·'); h[x] = (h[x] || 0) + sizeOf(d[hk]) + hk.length + 4; }); });
+                } else f[k] = (f[k] || 0) + sizeOf(p[k]) + k.length + 4;
+            });
+        }));
+        const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k}: ${kb(v)} KB`).join(', ');
+        return `${players} ${L('oyuncu', 'players')} · ${top(f, 5)} · history → ${top(h, 5)}`;
+    }
+    // Her dönem hücresi kaydında yazılan boş değerleri ('' / null) atar; okuyan kod boş ile yokluğu aynı sayar
+    function pruneSquadEmpties() {
+        let n = 0;
+        Object.keys(squadData || {}).forEach(g => (squadData[g] || []).forEach(p => {
+            Object.keys(p.history || {}).forEach(sn => {
+                const d = p.history[sn]; if (!d || typeof d !== 'object') return;
+                Object.keys(d).forEach(k => { if (d[k] === '' || d[k] === null || d[k] === undefined) { delete d[k]; n++; } });
+            });
+            Object.keys(p).forEach(k => { if (p[k] === null || p[k] === undefined) { delete p[k]; n++; } });
+        }));
+        return n;
+    }
     function shrink(url, maxD, q) {
         return new Promise(res => {
             const img = new Image();
@@ -285,17 +311,18 @@
             }
         };
         walk(data, '', 0);
+        const pruned = pruneSquadEmpties();
         for (const [o, k, v, d, q] of jobs) {
             const ck = v + '|' + d;
             if (!cache.has(ck)) cache.set(ck, shrink(v, d, q));
             const out = await cache.get(ck);
             if (out !== v) { o[k] = out; changed++; }
         }
-        if (changed) { try { saveToLocalStorage(); } catch (e) {} try { rerenderCurrentPanel(); } catch (e) {} }
+        if (changed || pruned) { try { saveToLocalStorage(); } catch (e) {} try { rerenderCurrentPanel(); } catch (e) {} }
         const after = sizeOf(getAllData());
         const msg = L(
-            `${found} gömülü görsel bulundu, ${changed} tanesi küçültüldü.\nToplam: ${kb(before)} KB → ${kb(after)} KB (${kb(before - after)} KB kazanç)\nBulut sınırı: 900 KB\n\nBölümlere göre boyut (şimdi):\n${report(getAllData())}`,
-            `${found} embedded images found, ${changed} shrunk.\nTotal: ${kb(before)} KB → ${kb(after)} KB (saved ${kb(before - after)} KB)\nCloud limit: 900 KB\n\nSize by section (now):\n${report(getAllData())}`);
+            `${found} gömülü görsel bulundu, ${changed} tanesi küçültüldü; ${pruned} boş kayıt temizlendi.\nToplam: ${kb(before)} KB → ${kb(after)} KB (${kb(before - after)} KB kazanç)\nBulut sınırı: 900 KB\n\nBölümlere göre boyut (şimdi):\n${report(getAllData())}\n\nsquadData:\n${squadBreakdown()}`,
+            `${found} embedded images found, ${changed} shrunk; ${pruned} empty entries removed.\nTotal: ${kb(before)} KB → ${kb(after)} KB (saved ${kb(before - after)} KB)\nCloud limit: 900 KB\n\nSize by section (now):\n${report(getAllData())}\n\nsquadData:\n${squadBreakdown()}`);
         alert(msg);
     };
 })();

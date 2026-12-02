@@ -1,0 +1,26 @@
+/* GloryTrack — tüm temalarda: gol = yeşil, asist = mavi */
+:root { --gt-g: #34d399; --gt-g2: #10b981; --gt-a: #60a5fa; --gt-a2: #3b82f6; }
+body.theme-light, body[class*="theme-"].theme-light { --gt-g: #15803d; --gt-g2: #16a34a; --gt-a: #1d4ed8; --gt-a2: #2563eb; }
+body .goal-text, body.theme-light .goal-text, body[class*="theme-"] .goal-text { color: var(--gt-g) !important; }
+body .assist-text, body.theme-light .assist-text, body[class*="theme-"] .assist-text { color: var(--gt-a) !important; }
+/* İstatistik çipleri */
+body .stats-chip-goal, body .stats-chip-goal-total, body .stats-chip-goal-tour { color: var(--gt-g) !important; background-color: color-mix(in srgb, var(--gt-g2) 16%, transparent) !important; border-color: color-mix(in srgb, var(--gt-g2) 45%, transparent) !important; }
+body .stats-chip-assist, body .stats-chip-assist-total, body .stats-chip-assist-tour { color: var(--gt-a) !important; background-color: color-mix(in srgb, var(--gt-a2) 16%, transparent) !important; border-color: color-mix(in srgb, var(--gt-a2) 45%, transparent) !important; }
+body .stats-chip.chip-tier-zero { opacity: .55; }
+/* Kariyer: gol / asist krallığı */
+body .cr-pl u.g { background: linear-gradient(90deg, var(--gt-g2), var(--gt-g)) !important; }
+body .cr-pl u.a { background: linear-gradient(90deg, var(--gt-a2), var(--gt-a)) !important; }
+body .cr .k-sc h3 i { color: var(--gt-g) !important; } body .cr .k-as h3 i { color: var(--gt-a) !important; }
+body .cr .k-sc .cr-pl > small, body .cr .k-sc .cr-pl > b { color: var(--gt-g) !important; }
+body .cr .k-as .cr-pl > small, body .cr .k-as .cr-pl > b { color: var(--gt-a) !important; }
+/* Maç olayları: asist girişi mavi, gol yeşil */
+body .fev-in.fev-as { color: var(--gt-a) !important; }
+body .fev-card.us .fev-in:not(.fev-as) { color: var(--gt-g); }
+body .mm-goal.us .mm-dot { background: var(--gt-g) !important; }
+/* Ana sayfa Gol Kralları sütun başlıkları ve rakamlar */
+body .text-emerald-400.hs-g, body .home-goals-num { color: var(--gt-g) !important; }
+body .text-blue-400.hs-a, body .home-assists-num { color: var(--gt-a) !important; }
+
+/* Lider vurgusu (kadro tablosu) */
+body .gt-glow-g { filter: drop-shadow(0 0 4px #10b981) drop-shadow(0 0 10px #10b981) brightness(1.2); }
+body .gt-glow-a { filter: drop-shadow(0 0 4px #3b82f6) drop-shadow(0 0 10px #3b82f6) brightness(1.2); }

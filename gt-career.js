@@ -11,7 +11,10 @@ function gtCrNum(v) { if (v === '' || v === null || v === undefined) return null
 function gtCrSetView(on) { GTCR.on = !!on; gtCrSave(); renderMatchesGrid(); }
 // Fikstür sayfasından açıldıysa (GTCR.fx) panel yerinde yenilenir, değilse Maçlar sayfası çizilir
 function gtCrRefresh() { gtCrShowFx(); }
-function gtCrShowFx() { GTCR.fx = true; window.__gtCrOwn = true; try { updateContentArea(gtCrRender()); } finally { window.__gtCrOwn = false; } }
+function gtCrShowFx() {
+    GTCR.fx = true; window.__gtCrOwn = true; try { updateContentArea(gtCrRender()); } finally { window.__gtCrOwn = false; }
+    if (typeof activeMain !== 'undefined' && activeMain === 'kariyer') { const ca = document.getElementById('content-area'); if (ca) ca.classList.remove('items-center', 'justify-center'); }
+}
 function gtCrCloseFx() { GTCR.fx = false; if (typeof renderFixturePanel === 'function') renderFixturePanel(); }
 function gtCrSetTab(t) { GTCR.tab = t; gtCrSave(); gtCrRefresh(); }
 function gtCrSetTour(t) { GTCR.tour = t; gtCrSave(); gtCrRefresh(); }
@@ -310,7 +313,7 @@ function gtCrRender() {
     if (GTCR.tour !== 'all' && D.tours.indexOf(GTCR.tour) === -1) { GTCR.tour = 'all'; D = gtCrData(ctx, 'all'); }
     const R = D.rec, f1 = n => (Math.round(n * 10) / 10).toFixed(1), f2 = n => n.toFixed(2), per = (a, b) => b ? f2(a / b) : '–';
     const head = `<div class="cr-top">
-        <div class="cr-id"><button type="button" class="cr-back" onclick="gtCrCloseFx()" title="${L('Fikstüre dön', 'Back to Fixtures')}"><i class="fa-solid fa-arrow-left"></i>${L('Fikstür', 'Fixtures')}</button>${gtCrLogo(D.team, 'cr-crest')}<div><span>${L('Kariyer istatistikleri', 'Career statistics')}</span><h2>${gtCrE(D.team || L('Takım seçilmedi', 'No team set'))}</h2></div></div>
+        <div class="cr-id">${gtCrLogo(D.team, 'cr-crest')}<div><span>${L('Kariyer istatistikleri', 'Career statistics')}</span><h2>${gtCrE(D.team || L('Takım seçilmedi', 'No team set'))}</h2></div></div>
         <div class="cr-ctl">
             <select onchange="gtCrSetTour(this.value)" title="${L('Turnuva filtresi', 'Competition filter')}"><option value="all">${L('Tüm turnuvalar', 'All competitions')}</option>${D.tours.map(t => `<option value="${gtCrE(t)}"${GTCR.tour === t ? ' selected' : ''}>${gtCrE(t)}</option>`).join('')}</select>
             <div class="cr-seg"><button type="button" class="${ctx === 'kulup' ? 'on' : ''}" onclick="gtCrSetCtx('kulup')">${L('Kulüp', 'Club')}</button><button type="button" class="${ctx === 'milli' ? 'on' : ''}" onclick="gtCrSetCtx('milli')">${L('Milli', 'National')}</button></div>
@@ -467,10 +470,47 @@ function gtCrSwitch() {
                 if (row && !row.querySelector('.gt-cr-fxbtn')) {
                     const k = document.createElement('button'); k.type = 'button'; k.className = 'gt-cr-fxbtn'; k.title = gtCrL('Kariyer istatistikleri', 'Career statistics');
                     k.innerHTML = '<i class="fa-solid fa-chart-pie"></i><span>' + gtCrL('Kariyer', 'Career') + '</span>';
-                    k.onclick = function () { gtCrShowFx(); };
+                    k.onclick = function () { selectMainMenu('kariyer'); };
                     row.insertBefore(k, row.firstChild);
                 }
             } catch (e) { console.warn(e); }
+            return r;
+        };
+    }
+})();
+
+// ---------------- Ayrı sayfa: sol menüde "Kariyer" ----------------
+(function gtCrPage() {
+    if (window.__gtCrPage) return;
+    window.__gtCrPage = true;
+    try { menuConfig.kariyer = { title: 'Kariyer', submenus: [] }; } catch (e) { console.warn(e); }
+    try { QS_ICONS.kariyer = 'fa-chart-pie'; QS_EN.kariyer = 'Career'; } catch (e) {}
+    function addBtn() {
+        if (document.getElementById('btn-kariyer')) return;
+        const ref = document.getElementById('btn-golasist'); if (!ref) return;
+        const b = document.createElement('button');
+        b.id = 'btn-kariyer'; b.type = 'button'; b.setAttribute('onclick', "selectMainMenu('kariyer')");
+        b.title = gtCrL('Kariyer', 'Career'); b.setAttribute('aria-label', gtCrL('Kariyer istatistikleri', 'Career statistics'));
+        b.className = 'main-btn h-full sm:h-auto flex-1 sm:flex-none sm:w-full sm:aspect-square rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors border-[1.5px] sm:border-2 border-transparent focus:outline-none flex justify-center items-center text-slate-100 min-w-0';
+        b.innerHTML = '<i class="fa-solid fa-chart-pie text-[15px] sm:text-xl"></i>';
+        ref.insertAdjacentElement('afterend', b);
+        if (typeof activeMain !== 'undefined' && activeMain === 'kariyer') { b.classList.remove('border-transparent', 'text-slate-100'); b.classList.add('border-emerald-500', 'text-emerald-400', 'bg-slate-800'); }
+    }
+    addBtn();
+    if (typeof selectMainMenu === 'function') {
+        const o = window.selectMainMenu;
+        window.selectMainMenu = function (id) {
+            const r = o.apply(this, arguments);
+            if (id === 'kariyer') { try { addBtn(); gtCrShowFx(); } catch (e) { console.warn(e); } }
+            return r;
+        };
+    }
+    // Veri yenilenince (senkron, içe aktarma) sayfa da yenilensin
+    if (typeof rerenderCurrentPanel === 'function') {
+        const o = window.rerenderCurrentPanel;
+        window.rerenderCurrentPanel = function () {
+            const r = o.apply(this, arguments);
+            try { if (typeof activeMain !== 'undefined' && activeMain === 'kariyer') gtCrShowFx(); } catch (e) { console.warn(e); }
             return r;
         };
     }

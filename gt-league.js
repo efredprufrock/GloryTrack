@@ -273,3 +273,65 @@ function gtLgPost() {
         };
     }
 })();
+
+/* ---- İngiliz kulüplerinin kimlik renkleri ----
+   Her kulübe forma kimliğini yansıtan tek bir renk atanır (koyu zeminde okunsun diye en koyu tonlar açılmıştır).
+   Aynı renge düşen kulüpler (kırmızı, mavi, beyaz çok) birbirinden ayrışsın diye tonları hafifçe kaydırılır.
+   Lig Tarihi > Lig Akışı çizgileri / noktaları ve yolculuk rozetleri bu renkleri kullanır.
+   Dışarıdan: gtTeamColor('Arsenal') → '#ef0107' benzeri, tablo dışı takımlar için '' döner. */
+(function gtEngColors() {
+    const RAW = {
+        // Premier League düzeyi
+        'Arsenal': '#ef0107', 'Aston Villa': '#b0245a', 'Bournemouth': '#d71920', 'Brentford': '#f05252', 'Brighton': '#2d7be5', 'Brighton & Hove Albion': '#2d7be5',
+        'Burnley': '#8fb8e8', 'Chelsea': '#2a67d8', 'Crystal Palace': '#c8102e', 'Everton': '#3a62c8', 'Fulham': '#ffffff', 'Leeds United': '#f4d03f',
+        'Liverpool': '#c8102e', 'Manchester City': '#6cabdd', 'Manchester United': '#e63946', 'Newcastle United': '#94a3b8', 'Nottingham Forest': '#e32636',
+        'Southampton': '#ef4444', 'Sunderland': '#f43f5e', 'Tottenham': '#5b72c9', 'West Ham': '#9b3f66', 'Wolverhampton': '#fdb913',
+        // Championship düzeyi
+        'Birmingham City': '#2b5fd9', 'Blackburn Rovers': '#4f95ea', 'Bristol City': '#e5332a', 'Cardiff City': '#1b7fc7', 'Coventry City': '#29b6f6',
+        'Derby County': '#d1d5db', 'Hull City': '#f59e0b', 'Ipswich Town': '#3b82c4', 'Luton Town': '#f78f1e', 'Middlesbrough': '#e11d48', 'Millwall': '#3d63c9',
+        'Norwich City': '#33b249', 'Oxford United': '#facc15', 'Plymouth Argyle': '#22a455', 'Portsmouth': '#3b66e6', 'Preston North End': '#b8c7e8',
+        'QPR': '#3b6fdc', 'Reading': '#3b64c0', 'Sheffield United': '#ef2b3a', 'Sheffield Wednesday': '#2d6cc4', 'Stoke City': '#ec4a4a', 'Swansea City': '#eaeaea',
+        'Watford': '#fbe122', 'West Bromwich Albion': '#4a6fd0', 'Wrexham': '#dc2626', 'Charlton Athletic': '#e0293a', 'Blackpool': '#f97316', 'Bristol Rovers': '#4178d9',
+        // League One düzeyi
+        'Barnsley': '#e1262d', 'Bolton Wanderers': '#8fa6dd', 'Burton Albion': '#fbd13a', 'Cambridge United': '#f5a623', 'Exeter City': '#dc3545',
+        'Huddersfield Town': '#1e88e5', 'Leyton Orient': '#e53935', 'Lincoln City': '#ef233c', 'Mansfield Town': '#fdb515', 'MK Dons': '#f3f4f6',
+        'Northampton Town': '#9f2b50', 'Peterborough United': '#2f80ed', 'Port Vale': '#e5e5e5', 'Rotherham United': '#e63946', 'Shrewsbury Town': '#3b73e8',
+        'Stevenage': '#f03e3e', 'Stockport County': '#3a76d8', 'Wigan Athletic': '#1f5bd6', 'Walsall': '#e8433a', 'Wycombe Wanderers': '#5ab1e8',
+        // League Two düzeyi
+        'AFC Wimbledon': '#3a6fe0', 'Accrington Stanley': '#e2232a', 'Barnet': '#f59e0b', 'Barrow': '#2b6cb0', 'Bradford City': '#a3284f', 'Bromley': '#d9d9d9',
+        'Cheltenham Town': '#e5383b', 'Chesterfield': '#3a6fd8', 'Colchester United': '#2f7bea', 'Crawley Town': '#ef4444', 'Crewe Alexandra': '#e53e3e',
+        'Doncaster Rovers': '#e11d2e', 'Fleetwood Town': '#e02424', 'Gillingham': '#3b6fe0', 'Grimsby Town': '#bdbdbd', 'Harrogate Town': '#f9d71c',
+        'Newport County': '#f5a31a', 'Notts County': '#e0e0e0', 'Oldham Athletic': '#2e6fe3', 'Salford City': '#f0453a', 'Swindon Town': '#e43d40', 'Tranmere Rovers': '#eef2fb'
+    };
+    const ALIAS = {
+        'Brighton': ['Brighton and Hove Albion', 'Brighton Hove Albion'], 'Tottenham': ['Tottenham Hotspur', 'Spurs'], 'West Ham': ['West Ham United'],
+        'Wolverhampton': ['Wolverhampton Wanderers', 'Wolves'], 'Manchester City': ['Man City'], 'Manchester United': ['Man United', 'Man Utd', 'Manchester Utd'],
+        'Newcastle United': ['Newcastle'], 'Nottingham Forest': ['Forest', "Nott'm Forest"], 'Leicester City': ['Leicester'], 'QPR': ['Queens Park Rangers'],
+        'MK Dons': ['Milton Keynes Dons'], 'Sheffield United': ['Sheffield Utd', 'Sheff Utd'], 'Sheffield Wednesday': ['Sheff Wed', 'Sheffield Wed'],
+        'West Bromwich Albion': ['West Brom'], 'Wigan Athletic': ['Wigan'], 'Stockport County': ['Stockport'], 'Norwich City': ['Norwich'], 'Hull City': ['Hull'],
+        'Stoke City': ['Stoke'], 'Swansea City': ['Swansea'], 'Cardiff City': ['Cardiff'], 'Coventry City': ['Coventry'], 'Derby County': ['Derby'],
+        'Ipswich Town': ['Ipswich'], 'Luton Town': ['Luton'], 'Preston North End': ['Preston'], 'Bristol City': ['Bristol C'], 'Leeds United': ['Leeds']
+    };
+    // Leicester City RAW'da yoktu: ekle (Premier League düzeyi, kraliyet mavisi)
+    RAW['Leicester City'] = '#2c6be0';
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+    // hex ↔ hsl
+    const toHsl = hex => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s * 100, l * 100]; };
+    const COL = {}, seen = {};
+    Object.keys(RAW).forEach(name => {
+        let hex = RAW[name].toLowerCase(); const k = seen[hex] = (seen[hex] || 0) + 1;
+        let col = hex;
+        if (k > 1) { // aynı renk: tonu kaydır
+            const [h, s, l] = toHsl(hex), step = Math.ceil((k - 1) / 2) * 7 * ((k % 2) ? 1 : -1), dl = ((k - 1) % 3 - 1) * 4;
+            col = `hsl(${Math.round((h + step + 360) % 360)} ${Math.round(s)}% ${Math.max(35, Math.min(92, Math.round(l + dl)))}%)`;
+        }
+        [name].concat(ALIAS[name] || []).forEach(a => { COL[norm(a)] = col; });
+    });
+    window.gtTeamColor = function (name) { return COL[norm(name)] || ''; };
+    window.GT_ENG_COLORS = RAW;
+    if (typeof window.pyrColor === 'function' && !window.__gtPyrColor) {
+        window.__gtPyrColor = true;
+        const orig = window.pyrColor;
+        window.pyrColor = function (k) { return window.gtTeamColor(k) || orig.apply(this, arguments); };
+    }
+})();

@@ -13,6 +13,22 @@
 // =====================================================================
 const GTSQ_K = ['s2', 't2', 's1', 't1'];          // tablodaki sıra (yeni → eski)
 const GTSQ_CHRONO = ['t1', 's1', 't2', 's2'];     // zaman sırası (eski → yeni)
+// Gelecek sezon transferi: Ocak'ta anlaşılan transfer bir sonraki yaz oyuncuyu takıma katabilir. Sezon listesine DOKUNULMAZ;
+// o sezon yalnızca kadro tablosunda (sadece "Yaz TR." sütunuyla) görünür.
+let gtFutOn = '';                                    // kadro çizilirken geçici olarak eklenen gelecek sezon
+function gtFutSeason() {
+    const last = (typeof seasonsList !== 'undefined' && seasonsList.length) ? String(seasonsList[seasonsList.length - 1]) : '';
+    const m = /^(\d{2,4})\s*\/\s*(\d{2,4})$/.exec(last.trim()); if (!m) return '';
+    const up = n => { const v = parseInt(n, 10) + 1; return n.length === 2 ? String(v % 100).padStart(2, '0') : String(v); };
+    return up(m[1]) + '/' + up(m[2]);
+}
+function gtFutIsFut(s) { return !!s && seasonsList.indexOf(s) === -1 && s === gtFutSeason(); }
+function gtFutSync() {
+    const s = document.getElementById('tr-season'), w = document.getElementById('gt-trx-win'); if (!s || !w) return;
+    const fut = gtFutIsFut(s.value), t2 = w.querySelector('option[value="t2"]');
+    if (fut) w.value = 't1';
+    if (t2) t2.disabled = fut;
+}
 const GTSQ = (() => {
     let s = {};
     try { s = JSON.parse(localStorage.getItem('gt_sq_ui') || '{}') || {}; } catch (e) {}
@@ -159,7 +175,22 @@ window.addEventListener('load', () => setTimeout(() => {
     if (window.__gtSqRenderWrapped || typeof renderSquadGrid !== 'function') return;
     window.__gtSqRenderWrapped = true;
     const orig = window.renderSquadGrid;
-    window.renderSquadGrid = function () { try { gtSqSyncAll(); } catch (e) { console.warn(e); } try { gtFreeMigrate(); } catch (e) { console.warn(e); } return orig.apply(this, arguments); };
+    window.renderSquadGrid = function () {
+        try { gtSqSyncAll(); } catch (e) { console.warn(e); } try { gtFreeMigrate(); } catch (e) { console.warn(e); }
+        // Gelecek sezonda transferi olan oyuncu varsa o sezon, çizim süresince geçici olarak listeye eklenir (kalıcı değil)
+        let fut = '';
+        try {
+            const f = gtFutSeason();
+            if (f && seasonsList.indexOf(f) === -1 && !(typeof activeMain !== 'undefined' && activeMain === 'anasayfa') && !(typeof sqView !== 'undefined' && sqView === 'attrs') && gtSqHas(squadData[squadContext] || [], f, 't1')) { seasonsList.push(f); fut = f; }
+        } catch (e) { console.warn(e); }
+        gtFutOn = fut;
+        try { return orig.apply(this, arguments); }
+        finally {
+            if (fut) { const i = seasonsList.lastIndexOf(fut); if (i !== -1) seasonsList.splice(i, 1); }
+            gtFutOn = '';
+            try { gtFutPost(fut); } catch (e) { console.warn(e); }
+        }
+    };
 })();
 // Toplu özellik ekleme penceresi: dönem listesi kadro sütunlarıyla aynı adları ve sırayı kullanır
 (function gtSqWrapAttrImport() {
@@ -211,10 +242,11 @@ function gtSqCols(map, seasons, players, staticCols) {
     Object.defineProperty(map, '__gt', { value: true });
     gtSqCtx = { map, seasons, players, staticCols };
     if (gtSqEntry && seasons.indexOf(gtSqEntry.season) === -1) gtSqEntry = null;
-    const latest = seasons.find(s => GTSQ_K.some(k => gtSqHas(players, s, k))); // veri olan en yeni sezon
+    const latest = seasons.find(s => s !== gtFutOn && GTSQ_K.some(k => gtSqHas(players, s, k))); // veri olan en yeni sezon (gelecek sezon sayılmaz)
     const li = latest ? seasonsList.indexOf(latest) : -1;
     seasons.forEach(season => {
         const arr = map[season]; if (!arr) return;
+        if (season === gtFutOn) { arr.splice(0, arr.length, 't1'); return; } // gelecek sezon: yalnızca Yaz TR.
         const isEntry = gtSqEntry && gtSqEntry.season === season;
         const anyData = GTSQ_K.some(k => gtSqHas(players, season, k));
         const explicit = GTSQ.fold[season];
@@ -267,11 +299,31 @@ function gtSqSumCell(p, season, strip) {
 }
 
 // ---- 3) OVR seyri ----
+// Zaman ekseni: sezon*4 + kontrol noktası. Çizgi uzunluğu, oyuncunun takımdaki süresiyle (ilk kayıt → son kayıt) orantılıdır;
+// en uzun süredir takımda olan oyuncu tüm genişliği kullanır, çizgiler sağa yaslıdır.
+function gtSqPos(pt) { return (seasonsList.indexOf(pt.s) * 4) + GTSQ_CHRONO.indexOf(pt.k); }
+function gtSqSeriesPos(p) {
+    const a = gtSqSeries(p), firstH = a.findIndex(x => !x.join);
+    const base = firstH >= 0 ? gtSqPos(a[firstH]) : 0;
+    return a.map(x => ({ v: x.v, pos: x.join ? base - 1 : gtSqPos(x) }));
+}
+let _gtSqMaxSpan = null;
+function gtSqMaxSpan() {
+    if (_gtSqMaxSpan !== null) return _gtSqMaxSpan;
+    let mx = 1;
+    try {
+        const seen = new Set(), walk = v => { if (!v) return; if (Array.isArray(v)) v.forEach(walk); else if (typeof v === 'object' && (v.history || v.joinOvr !== undefined) && v.name) { if (seen.has(v)) return; seen.add(v); const q = gtSqSeriesPos(v); if (q.length > 1) mx = Math.max(mx, q[q.length - 1].pos - q[0].pos); } else if (typeof v === 'object') Object.values(v).forEach(walk); };
+        walk(typeof squadData !== 'undefined' ? squadData : null);
+    } catch (e) {}
+    _gtSqMaxSpan = mx; setTimeout(() => { _gtSqMaxSpan = null; }, 0);
+    return mx;
+}
 function gtSqSpark(p) {
-    const a = gtSqSeries(p).map(x => x.v);
+    const q = gtSqSeriesPos(p), a = q.map(x => x.v);
     if (a.length < 2) return '<span class="text-[10px] text-slate-600">-</span>';
     const W = 46, H = 18, pad = 2.5, mn = Math.min(...a), mx = Math.max(...a), rg = (mx - mn) || 1;
-    const pt = a.map((v, i) => [(pad + i * (W - 2 * pad) / (a.length - 1)).toFixed(1), (H - pad - (v - mn) * (H - 2 * pad) / rg).toFixed(1)]);
+    const maxSpan = Math.max(gtSqMaxSpan(), q[q.length - 1].pos - q[0].pos, 1), lastPos = q[q.length - 1].pos, inner = W - 2 * pad;
+    const pt = q.map(x => [(W - pad - ((lastPos - x.pos) / maxSpan) * inner).toFixed(1), (H - pad - (x.v - mn) * (H - 2 * pad) / rg).toFixed(1)]);
     const net = a[a.length - 1] - a[0], c = net > 0 ? '#4ade80' : net < 0 ? '#f87171' : '#94a3b8';
     const last = pt[pt.length - 1];
     return `<svg class="gt-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><title>${a.join(' → ')}</title><polyline points="${pt.map(q => q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.2" fill="${c}"/></svg>`;
@@ -617,7 +669,7 @@ function gtTrLogo(team) {
 function gtTrApply(tr, type, opts) {
     opts = opts || {};
     const name = String(tr.name || '').trim(); if (!name || !tr.season) return {};
-    const win = tr.win === 't2' ? 't2' : 't1', out = { created: false, cell: false };
+    const fut = gtFutIsFut(tr.season), win = (tr.win === 't2' && !fut) ? 't2' : 't1', out = { created: false, cell: false };
     let hit = gtTrFind(name);
     if (!hit && opts.create) {
         const ctx = type === 'in' && tr.ctx === 'akademi' ? 'akademi' : 'astakim';
@@ -631,7 +683,7 @@ function gtTrApply(tr, type, opts) {
     const p = hit.p;
     if (tr.cc && !p.countryCode) p.countryCode = tr.cc;
     if (tr.birth && !p.birthDate) p.birthDate = tr.birth;
-    if (seasonsList.indexOf(tr.season) === -1) return out;
+    if (seasonsList.indexOf(tr.season) === -1 && !fut) return out;
     if (!p.history) p.history = {};
     if (!p.history[tr.season]) p.history[tr.season] = {};
     const d = p.history[tr.season];
@@ -640,6 +692,7 @@ function gtTrApply(tr, type, opts) {
     if (d[win + 'Type'] !== cellType || (d[win] || '') !== text || (d[win + 'Logo'] || '') !== logo) out.cell = true;
     d[win + 'Type'] = cellType; d[win] = text;
     if (logo) d[win + 'Logo'] = logo; else delete d[win + 'Logo'];
+    if (fut) return out; // gelecek sezon hücresine OVR / yaş yazılmaz (oyuncunun güncel değerlerini bozmasın)
     if (tr.ovr && !d[win + 'o']) d[win + 'o'] = String(tr.ovr);
     if (!d[win + 'a']) { const a = tr.age || gtSqAgeAt(p, tr.season, win); if (a) d[win + 'a'] = String(a); }
     return out;
@@ -660,7 +713,7 @@ function gtTrExtraRead() {
     const g = id => document.getElementById(id);
     if (!g('gt-trx-win')) return null;
     const birth = gtSqParseDate(g('gt-trx-birth').value);
-    return { win: g('gt-trx-win').value === 't2' ? 't2' : 't1', cc: g('gt-trx-cc').value.trim().toUpperCase(), birth: birth || '', badBirth: birth === null, ctx: g('gt-trx-ctx') ? g('gt-trx-ctx').value : 'astakim' };
+    const se = g('tr-season'); return { win: (g('gt-trx-win').value === 't2' && !gtFutIsFut(se && se.value)) ? 't2' : 't1', cc: g('gt-trx-cc').value.trim().toUpperCase(), birth: birth || '', badBirth: birth === null, ctx: g('gt-trx-ctx') ? g('gt-trx-ctx').value : 'astakim' };
 }
 function gtTrExtraSetup(type, id) {
     const box = document.querySelector('#transfer-editor-modal > div'), list = box && box.querySelector('.space-y-4'); if (!list) return;
@@ -682,6 +735,33 @@ function gtTrExtraSetup(type, id) {
     const sub = document.querySelector('#trx-chk-row em'), ttl = document.querySelector('#trx-chk-row b');
     if (ttl && type === 'in') ttl.textContent = gtSqL('Kadroya ekle', 'Add to squad');
     if (sub && type === 'in') sub.textContent = gtSqL('Kadroda yoksa eklenir; transfer rozeti kadro tablosuna işlenir', 'Added if missing; the transfer badge is written to the squad table');
+    gtFutSync();
+}
+// Transfer penceresi: sezon listesine "gelecek sezon" eklenir
+(function gtFutModal() {
+    if (window.__gtFutModal || typeof openTransferModal !== 'function') return;
+    window.__gtFutModal = true;
+    const o = window.openTransferModal;
+    window.openTransferModal = function (type, id) {
+        const r = o.apply(this, arguments);
+        try {
+            const sel = document.getElementById('tr-season'), f = gtFutSeason();
+            if (sel && f && ![...sel.options].some(x => x.value === f)) sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`);
+            if (sel && id) { const t = (transferData[type] || []).find(x => x.id === id); if (t && t.season === f) sel.value = f; }
+            gtFutSync();
+        } catch (e) { console.warn(e); }
+        return r;
+    };
+    document.addEventListener('change', e => { if (e.target && e.target.id === 'tr-season') gtFutSync(); });
+})();
+// Kadro çizildikten sonra: gelecek sezon sütununda sezon silme / toplu giriş düğmeleri kaldırılır, sütun hafifçe ayrıştırılır
+function gtFutPost(fut) {
+    if (!fut) return;
+    const table = document.querySelector('#content-area table[data-sq]'); if (!table || !table.tHead) return;
+    const th = [...table.tHead.rows[0].cells].find(c => (c.getAttribute('onclick') || '').indexOf("gtSqToggleSeason('" + fut + "')") !== -1); if (!th) return;
+    th.querySelectorAll('button').forEach(b => b.remove());
+    th.classList.add('gt-fut'); th.title = gtSqL('Gelecek sezon: yalnızca transfer girilir', 'Upcoming season: transfers only');
+    const h2 = table.tHead.rows[1] && table.tHead.rows[1].cells[0]; if (h2) { h2.querySelectorAll('button').forEach(b => b.remove()); h2.classList.add('gt-fut'); }
 }
 (function gtTrWrap() {
     if (window.__gtTrWrapped || typeof trxSetup !== 'function' || typeof trxApplySquad !== 'function' || typeof saveTransfer !== 'function') return;

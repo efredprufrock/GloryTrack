@@ -80,7 +80,7 @@
     const B = ['dev', 'dev_ac', 'birth', 'birth_milli'];
     const LISTS = {
         t1: B.concat(['fin', 'acadpot', 'fixtures']),
-        s1: B.concat(['fin', 'acadpot', 'tables', 'others', 'euro']),
+        s1: B.concat(['fin', 'acadpot', 'others']),
         t2: B.concat(['acadpot', 'fin']),
         s2: B.concat(['acadpot', 'fin', 'others', 'tables', 'cups'])
     };
@@ -671,20 +671,6 @@
     }
     window.gteTkSeason = v => { tkSeason = v; tkOpen(); };
     window.gtEntryTk = tkOpen;
-    if (typeof window.renderStatsPanel === 'function') {
-        const o = window.renderStatsPanel;
-        window.renderStatsPanel = function () {
-            const r = o.apply(this, arguments);
-            try {
-                const root = document.getElementById('content-area'); if (!root || root.querySelector('.gte-tk-btn')) return r;
-                const h = [...root.querySelectorAll('h1,h2,h3')].find(x => /İstatistik|Statistics/i.test(x.textContent));
-                if (h) { h.insertAdjacentHTML('afterend', `<button class="gte-btn gte-tk-btn" onclick="gtEntryTk()"><i class="fa-solid fa-crown" style="color:#fbbf24"></i> ${L('Turnuva Kralları', 'Leaders')}</button>`); h.parentElement.style.alignItems = 'center'; }
-            } catch (e) {}
-            return r;
-        };
-    }
-
-
     let vwSel = null;
     window.gtEntryView = (key, which) => {
         const kind = SNAPK[key], T = (((window.gtTables[sel.s] || {})[sel.c]) || {})[kind] || {}, names = Object.keys(T);

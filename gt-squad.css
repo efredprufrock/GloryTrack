@@ -230,3 +230,7 @@ html body .gt-sum .mb-ovr > b { min-width: 0; text-align: center; font-size: inh
 .gt-tb-free_in i.fa-gift, .gt-sum-ic i.fa-gift { font-size:0 !important; display:inline-block; width:12px; height:13px; vertical-align:-2px; background:url(gt-free.png?v=1) center/contain no-repeat; }
 .gt-tb-free_in i.fa-gift::before, .gt-sum-ic i.fa-gift::before { content:none !important; }
 .gt-sum-ic i.fa-gift { width:15px; height:16px; }
+
+/* Gelecek sezon sütunu (yalnızca transfer): hafif ayrışır */
+.gt-fut { border-left: 2px dashed rgba(251, 191, 36, .55) !important; }
+th.gt-fut:not([colspan="1"]) { color: #fbbf24; }

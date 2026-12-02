@@ -350,3 +350,22 @@
         return _rfp.apply(this, arguments);
     };
 })();
+
+/* ---- Lig şampiyonu: Championship / League One / League Two ----
+   Bu liglerde play-off maçları (Play-Off, Play-Off Final) şampiyonu BELİRLEMEZ. Şampiyon (ve ikinci), lig bittiğinde
+   tablonun ilk iki sırasıdır; play-off aşamaları varken sonuç "eleme turnuvası, final yok" diye boş kalmaz. */
+(function gtLeaguePlayoffs() {
+    if (window.__gtLgPo || typeof window.ctTourResult !== 'function') return;
+    window.__gtLgPo = true;
+    const orig = window.ctTourResult;
+    const isPo = k => /^(playoff|playofffinal|po|pf)$/.test(String((k && k.stage) || '').toLowerCase().replace(/[^a-z]/g, ''));
+    const isEfl = t => /(championship|league\s*one|league\s*two)/i.test(String((t && t.type) || ''));
+    // Yalnızca play-off aşamaları olan Championship / League One / League Two turnuvası mı?
+    window.gtPoOnly = function (tour) { try { const kos = tour && Array.isArray(tour.knockouts) ? tour.knockouts : []; return !!tour && isEfl(tour) && kos.length > 0 && kos.every(isPo); } catch (e) { return false; } };
+    window.ctTourResult = function (tour) {
+        try {
+            if (window.gtPoOnly(tour)) return orig.call(this, Object.assign({}, tour, { knockouts: [], knockoutEnabled: false }));
+        } catch (e) { console.warn(e); }
+        return orig.apply(this, arguments);
+    };
+})();

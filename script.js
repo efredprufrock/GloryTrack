@@ -5229,7 +5229,7 @@ function handleFileUpload(event, type) {
             // Gol satırında asisti, asist satırında golü atanı ikinci satırda göster
             const otherName = kind === 'goal' ? ev.assist : ev.scorer;
             const otherHtml = otherName
-                ? `<div class="pl-8 text-[9px] font-bold truncate ${kind === 'goal' ? 'text-blue-400' : 'text-emerald-400'}"><i class="fa-solid ${kind === 'goal' ? 'fa-shoe-prints' : 'fa-futbol'} text-[8px] mr-1"></i>${escapeHtml(formatShortPlayerName(otherName))}</div>`
+                ? `<div class="pl-8 text-[9px] font-bold truncate ${kind === 'goal' ? 'assist-text' : 'goal-text'}"><i class="fa-solid ${kind === 'goal' ? 'fa-shoe-prints' : 'fa-futbol'} text-[8px] mr-1"></i>${escapeHtml(formatShortPlayerName(otherName))}</div>`
                 : '';
             return `<div class="px-1 py-0.5 min-w-0">
                 <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] min-w-0">
@@ -5279,7 +5279,7 @@ function handleFileUpload(event, type) {
             const isGoal = kind === 'goal';
             const field = isGoal ? 'goals' : 'assists';
             const otherField = isGoal ? 'assists' : 'goals';
-            const accent = isGoal ? 'text-emerald-400' : 'text-blue-400';
+            const accent = isGoal ? 'goal-text' : 'assist-text';
             const icon = isGoal ? 'fa-futbol' : 'fa-shoe-prints';
 
             const rows = players.filter(p => p[field] > 0)
@@ -5316,7 +5316,7 @@ function handleFileUpload(event, type) {
 tours.forEach(t => { if (!allT.includes(t)) allT.push(t); });
 tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const unit = isGoal ? 'gol' : 'asist';
-            const accHex = isGoal ? '#fbbf24' : '#60a5fa';
+            const accHex = isGoal ? 'var(--gt-g, #34d399)' : 'var(--gt-a, #60a5fa)';
 
             // Takımın bu turnuvadaki toplam gol/asisti; tile rozetleri artan sırada (en çok olan en sağda)
             const tourTotal = {};
@@ -9208,11 +9208,11 @@ function renderTrophyCabinet() {
                                     content = `<span class="text-[10px] font-bold ${colorClass}">${v}</span>`;
                                 }
                                 else if(c.id === 'totalGoals') {
-                                    let colorClass = (maxGoals > 0 && p.totalGoals === maxGoals) ? 'text-amber-300 drop-shadow-[0_0_4px_#f59e0b] drop-shadow-[0_0_12px_#f59e0b] brightness-125 font-black' : 'text-emerald-400';
+                                    let colorClass = (maxGoals > 0 && p.totalGoals === maxGoals) ? 'goal-text gt-glow-g font-black' : 'goal-text';
                                     content = `<span class="text-[10px] font-bold ${colorClass}">${p.totalGoals}</span>`;
                                 }
                                 else if(c.id === 'totalAssists') {
-                                    let colorClass = (maxAssists > 0 && p.totalAssists === maxAssists) ? 'text-amber-300 drop-shadow-[0_0_4px_#f59e0b] drop-shadow-[0_0_12px_#f59e0b] brightness-125 font-black' : 'text-sky-400';
+                                    let colorClass = (maxAssists > 0 && p.totalAssists === maxAssists) ? 'assist-text gt-glow-a font-black' : 'assist-text';
                                     content = `<span class="text-[10px] font-bold ${colorClass}">${p.totalAssists}</span>`;
                                 }
                                 
@@ -11043,7 +11043,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             { k: 'L1', n: 'League One',     c: '#f97316', size: 24, up: 3, dn: 4 },
             { k: 'L2', n: 'League Two',     c: '#14b8a6', size: 24, up: 4, dn: 2 }
         ];
-        let lhView = 'table';   // 'table' | 'flow' | 'journey'
+        let lhView = 'flow';   // 'table' | 'flow' | 'journey'
         let lhCompact = null;   // null: mobilde kompakt, masaüstünde toplu görünüm
         let lhJFilter = 'all', lhJAll = false;
         let pyrEd = null, pyrResizeT = null, pyrDragFrom = null;
@@ -11094,7 +11094,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
 
         function lhSegHtml() {
             const b = (v, ic, t) => `<button onclick="setLhView('${v}')" class="lh-seg-btn ${lhView === v ? 'on bg-emerald-600 text-white' : ''}" title="${t}" aria-label="${t}"><i class="fa-solid ${ic}"></i><span>${t}</span></button>`;
-            return `<div class="lh-seg">${b('table', 'fa-table-list', 'Puan Tablosu')}${b('flow', 'fa-water', 'Lig Akışı')}${b('journey', 'fa-route', 'Yolculuklar')}</div>`;
+            return `<div class="lh-seg">${b('flow', 'fa-water', 'Lig Akışı')}${b('journey', 'fa-route', 'Yolculuklar')}${b('table', 'fa-table-list', 'Puan Tablosu')}</div>`;
         }
         function setLhView(v) { lhView = v; renderLeagueHistory(); }
 
@@ -11143,9 +11143,9 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                 let mx = 0; S.forEach((s, i) => { mx = Math.max(mx, compact ? Object.keys(idx[i][lv]).length : (pyramidData[s][l.k] || []).length); });
                 return compact ? Math.max(mx, 1) : Math.max(mx, l.size);
             });
-            const gap = 14, top = []; let y = 6;
+            const gap = 14, top = []; let y = 28;
             rows.forEach((r, lv) => { top[lv] = y; y += r * rowH + gap; });
-            const H = y + 22;
+            const H = y + 6;
             const left = 30 + (compact ? (mob ? 86 : 132) : 10), right = compact ? (mob ? 118 : 170) : (mob ? 104 : 128);
             const minCol = compact ? (mob ? 84 : 120) : (mob ? 62 : 100);
             const W = Math.max(box.clientWidth, left + right + Math.max(n - 1, 1) * minCol);
@@ -11164,7 +11164,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                 }
                 bg += `<text class="pyr-lgl" transform="translate(16 ${top[lv] + h / 2}) rotate(-90)" text-anchor="middle" fill="${l.c}">${h < 150 ? l.k : l.n.toUpperCase()}</text>`;
             });
-            S.forEach((s, i) => { bg += `<text class="pyr-sl" x="${x0 + i * cw}" y="${H - 6}" text-anchor="middle">${esc(s)}</text>`; });
+            S.forEach((s, i) => { bg += `<text class="pyr-sl" x="${x0 + i * cw}" y="16" text-anchor="middle">${esc(s)}</text>`; });
             const curve = (a, b) => `M${a[0]} ${a[1]} C${a[0] + cw / 2} ${a[1]},${b[0] - cw / 2} ${b[1]},${b[0]} ${b[1]}`;
             teams.forEach(t => {
                 const col = pyrColor(t.k), dk = esc(t.k);
@@ -11197,8 +11197,8 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                 g3 += `<g class="pyr-t" data-k="${dk}">${ttl}${dots}</g>`;
             });
             const moved = M.teams.filter(t => t.moved).length;
-            const lgd = `<div class="pyr-lgd"><span><i style="background:#22c55e"></i>Terfi</span><span><i style="background:#ef4444"></i>Düşme</span><span><i style="background:#fbbf24"></i>Senin takımın</span>${compact ? '' : '<span><i style="background:#22c55e55"></i>Terfi bölgesi</span><span><i style="background:#ef444455"></i>Düşme bölgesi</span>'}<span class="r"><b>${moved}</b> <em>takım lig değiştirdi</em></span></div>`;
-            box.innerHTML = `<div class="pyr-scroll"><svg class="pyr-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${g1}${g2}${g3}</svg></div>${lgd}`;
+            const lgd = `<div class="pyr-lgd" style="margin:0 0 10px"><span><i style="background:#22c55e"></i>Terfi</span><span><i style="background:#ef4444"></i>Düşme</span><span><i style="background:#fbbf24"></i>Senin takımın</span>${compact ? '' : '<span><i style="background:#22c55e55"></i>Terfi bölgesi</span><span><i style="background:#ef444455"></i>Düşme bölgesi</span>'}<span class="r"><b>${moved}</b> <em>takım lig değiştirdi</em></span></div>`;
+            box.innerHTML = `${lgd}<div class="pyr-scroll"><svg class="pyr-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${g1}${g2}${g3}</svg></div>`;
             const svg = box.querySelector('svg');
             const hl = k => {
                 svg.classList.toggle('hl', !!k);
@@ -12523,6 +12523,25 @@ function closeTransferModal() {
                     ${renderStatCareerHTML(P, metric)}
                 </div>`;
 
+// Web: seçili takım başlığı (logoya tıklayınca diğer takıma geç) ve Gol / Asist alt başlıkları
+            const WP = ctxSel === 'milli' ? M : K, otherCtx = ctxSel === 'milli' ? 'kulup' : 'milli';
+            const webBanner = (() => {
+                const t = managedTeams && managedTeams[ctxSel] ? managedTeams[ctxSel] : null, o = managedTeams && managedTeams[otherCtx] ? managedTeams[otherCtx] : null;
+                const nm = t && t.name ? String(t.name) : '', onm = o && o.name ? String(o.name) : '';
+                const lg = n => (n && typeof getTeamLogoByName === 'function') ? getTeamLogoByName(n) : '';
+                const logo = lg(nm), ologo = lg(onm), isK = ctxSel === 'kulup';
+                const cls = isK ? 'bg-emerald-900/25 border-emerald-700/50 text-emerald-300' : 'bg-red-900/25 border-red-700/50 text-red-300';
+                const swTitle = escapeHtml((isK ? 'Milli takıma geç' : 'Kulübe geç') + (onm ? ' — ' + onm : ''));
+                return `<div class="shrink-0 flex items-center gap-3 px-4 py-2.5 mb-3 rounded-xl border ${cls}">
+                    <button type="button" onclick="statsSetContext('${otherCtx}')" title="${swTitle}" class="group/sw relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-slate-900/60 border border-white/10 hover:border-white/40 hover:scale-105 transition">
+                        ${logo ? `<img src="${logo}" alt="" class="w-7 h-7 object-contain">` : `<i class="fa-solid ${isK ? 'fa-shield-halved' : 'fa-flag'}"></i>`}
+                        <span class="absolute -right-1 -bottom-1 w-4 h-4 rounded-full bg-slate-800 border border-slate-600 text-[8px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-right-left"></i></span>
+                    </button>
+                    <span class="font-black tracking-[0.18em] uppercase text-sm truncate">${nm ? escapeHtml(nm) : (isK ? 'Kulüp' : 'Milli Takım')}</span>
+                </div>`;
+            })();
+            const metHead = m => `<div class="shrink-0 flex items-center gap-2 px-1 mb-2 ${m === 'goals' ? 'goal-text' : 'assist-text'}"><i class="fa-solid ${m === 'goals' ? 'fa-futbol' : 'fa-shoe-prints'}"></i><span class="font-black tracking-[0.18em] uppercase text-xs">${m === 'goals' ? 'Gol' : 'Asist'}</span></div>`;
+
             const html = `
                 <div class="w-full flex-1 flex flex-col min-h-0 overflow-hidden px-2 pt-2">
                     <!-- Mobil: tek satırlık kompakt geçiş (sol: Kulüp / Milli, sağ: Gol / Asist) -->
@@ -12536,22 +12555,27 @@ function closeTransferModal() {
                             }).join('')}
                         </div>
                         <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-slate-900 border border-slate-700">
-                            ${[['goals', 'fa-futbol', 'Gol', 'bg-amber-400/20 text-amber-300'], ['assists', 'fa-shoe-prints', 'Asist', 'bg-blue-400/20 text-blue-300']].map(([id, ic, ttl, on]) => `<button onclick="statsSetMetricTab('${id}')" title="${ttl}" class="h-8 min-w-[44px] px-3 rounded-full flex items-center justify-center transition-colors ${metric === id ? on : 'text-slate-400 hover:text-white'}"><i class="fa-solid ${ic} text-sm"></i></button>`).join('')}
+                            ${[['goals', 'fa-futbol', 'Gol', 'bg-emerald-400/20 goal-text'], ['assists', 'fa-shoe-prints', 'Asist', 'bg-blue-400/20 assist-text']].map(([id, ic, ttl, on]) => `<button onclick="statsSetMetricTab('${id}')" title="${ttl}" class="h-8 min-w-[44px] px-3 rounded-full flex items-center justify-center transition-colors ${metric === id ? on : 'text-slate-400 hover:text-white'}"><i class="fa-solid ${ic} text-sm"></i></button>`).join('')}
                         </div>
                     </div>
 
-                    <!-- Web: başlık + Gol/Asist geçişi -->
+                    <!-- Web: başlık -->
                     <div class="hidden xl:flex shrink-0 items-center justify-between px-1 mb-3">
                         <h3 class="font-black text-lg text-white tracking-wide">Kariyer İstatistikleri</h3>
-                        <div class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-900 border border-slate-700">
-                            <button onclick="statsSetMetricTab('goals')" class="px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${metric === 'goals' ? 'bg-amber-400/15 text-amber-300' : 'text-slate-400 hover:text-white'}"><i class="fa-solid fa-futbol mr-1.5"></i>Goller</button>
-                            <button onclick="statsSetMetricTab('assists')" class="px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${metric === 'assists' ? 'bg-blue-400/15 text-blue-300' : 'text-slate-400 hover:text-white'}"><i class="fa-solid fa-shoe-prints mr-1.5"></i>Asistler</button>
+                    </div>
+                    <!-- Web: seçili takımın Gol ve Asist tabloları aynı anda; takım logosuna tıklayınca Kulüp ⇄ Milli -->
+                    <div class="hidden xl:flex flex-1 flex-col min-h-0 overflow-hidden relative z-0">
+                        ${webBanner}
+                        <div class="flex-1 flex gap-6 min-h-0 overflow-hidden">
+                            ${['goals', 'assists'].map(m => `<div class="flex-1 flex flex-col min-h-0 min-w-0">${metHead(m)}${renderStatCareerHTML(WP, m)}</div>`).join('')}
                         </div>
                     </div>
-                    <!-- Web: solda Kulüp, sağda Milli Takım (ısı haritalı kariyer tablosu) -->
-                    <div class="flex-1 flex flex-col xl:flex-row gap-6 min-h-0 overflow-hidden relative z-0">
-                        ${group(K)}
-                        ${group(M)}
+                    <!-- Mobil: seçili takım + seçili metrik -->
+                    <div class="flex xl:hidden flex-1 flex-col min-h-0 overflow-hidden relative z-0">
+                        <div class="flex-1 flex flex-col gap-6 min-h-0 overflow-hidden">
+                            ${group(K)}
+                            ${group(M)}
+                        </div>
                     </div>
                 </div>
             `;
@@ -12636,7 +12660,7 @@ function closeTransferModal() {
             const players = (isG ? P.goals : P.assists).slice();
             const seasonsData = P.d.seasonsData;
             const sortInfo = statSortM[context][isG ? 'goals' : 'assists'];
-            const acc = isG ? '#fbbf24' : '#60a5fa';
+            const acc = isG ? 'var(--gt-g, #34d399)' : 'var(--gt-a, #60a5fa)';
             const totKey = isG ? 'overallGoals' : 'overallAssists';
             const sKey = isG ? 'totalGoals' : 'totalAssists';
             const tKey = isG ? 'goals' : 'assists';
@@ -14869,7 +14893,7 @@ function formatShortPlayerName(name) {
         let fixtureActiveTab = 0;
 
         // ===================== SEZON İSTATİSTİKLERİ (Sezonlar sayfası sağ panel · Diğer Ligler ile geçişli) =====================
-        let ssView = (() => { try { return localStorage.getItem('gt_ssView2') || 'stats'; } catch (e) { return 'stats'; } })();
+        let ssView = (() => { try { return localStorage.getItem('gt_ssView3') || 'euro'; } catch (e) { return 'euro'; } })();
         let ssTab = 'gen';
         let ssCtx = 'kulup';
         function ssL(tr, en) { return homeIsEn() ? en : tr; }
@@ -14885,9 +14909,9 @@ function formatShortPlayerName(name) {
         function ssHeadTitle() { return `<h3 id="ss-ttl" class="text-sm sm:text-lg font-bold text-white truncate">${ssTitleInner()}</h3>`; }
         function ssToggle() {
             const b = (v, ic, tr, en) => `<button type="button" data-v="${v}" class="${ssView === v ? 'on' : ''}" onclick="ssSetView('${v}')" title="${ssL(tr, en)}"><i class="fa-solid ${ic}"></i><span>${ssL(tr, en)}</span></button>`;
-            return `<div class="ss-tg">${b('stats', 'fa-chart-pie', 'İstatistik', 'Stats')}${b('euro', 'fa-globe', 'Ligler', 'Leagues')}</div>`;
+            return `<div class="ss-tg">${b('euro', 'fa-globe', 'Ligler', 'Leagues')}${b('stats', 'fa-chart-pie', 'İstatistik', 'Stats')}</div>`;
         }
-        function ssSetView(v) { ssView = v; try { localStorage.setItem('gt_ssView2', v); } catch (e) {} ssMount(); }
+        function ssSetView(v) { ssView = v; try { localStorage.setItem('gt_ssView3', v); } catch (e) {} ssMount(); }
         function ssSetTab(t) { ssTab = t; ssMount(); }
         function ssSetCtx(c) { ssCtx = c; ssMount(); }
         function ssMount() {
@@ -16023,7 +16047,7 @@ function renderFixturePanel() {
                                             }
                                         }
                                     }
-                                    if (!champName && !knockoutOn && tour.table && tour.table.length > 0) {
+                                    if (!champName && (!knockoutOn || (window.gtPoOnly && window.gtPoOnly(tour))) && tour.table && tour.table.length > 0) {
                                         const topTeam = tour.table.find(t => t.rank == 1 || t.rank === '1') || tour.table[0];
                                         if (topTeam && topTeam.name && topTeam.name !== 'Takım Adı') {
                                             champName = topTeam.name;
@@ -16375,7 +16399,7 @@ function renderFixturePanel() {
             if (match) {
                 match.homeScore = homeScore !== '' ? parseInt(homeScore) : '';
                 match.awayScore = awayScore !== '' ? parseInt(awayScore) : '';
-                match.events = fixtureEventsTemp.filter(ev => ev.scorer || ev.type === 'OPP' || ev.type === 'OG');
+                match.events = fixtureEventsTemp.filter(ev => ev.scorer || ev.og || ev.type === 'OPP' || ev.type === 'OG');
                 syncFixtureToMatches(match, activeFixtureSeason);
             }
 
@@ -16406,7 +16430,9 @@ function renderFixturePanel() {
                 if (minEl) ev.min = minEl.value;
                 if (typeEl) ev.type = typeEl.value;
                 if (scorerEl) ev.scorer = scorerEl.value;
-                if (assistEl) ev.assist = assistEl.value;
+                 if (assistEl) ev.assist = assistEl.value;
+                const ognEl = document.getElementById(`fev_ogn_${i}`);
+                if (ognEl) ev.ogName = ognEl.value;
             });
         }
 
@@ -16450,19 +16476,22 @@ function renderFixturePanel() {
                 weAreHome = match.home === ourName;
             }
             const rows = fixtureEventsTemp.map((ev, i) => {
-                const cls = ev.type === 'US' ? 'us' : (ev.type === 'OG' ? 'og' : 'opp');
+                const cls = ev.type === 'US' ? (ev.og ? 'ogo' : 'us') : (ev.type === 'OG' ? 'og' : 'opp');
                 const left = ev.type === 'US' ? weAreHome : !weAreHome;
-                const ph = cls === 'us' ? 'Gol atan' : (cls === 'og' ? 'K.K. oyuncu' : 'Rakip golcü');
+                const ph = cls === 'us' ? 'Gol atan' : (cls === 'og' ? 'K.K. oyuncu' : (cls === 'ogo' ? 'Rakip K.K. oyuncu' : 'Rakip golcü'));
                 const list = cls === 'opp' ? '' : 'list="squad-players-list"';
-                const assist = cls === 'us'
+                const assist = (cls === 'us')
                     ? `<input type="text" id="fev_assist_${i}" value="${escapeHtml(ev.assist || '')}" list="squad-players-list" placeholder="Asist" class="fev-in fev-as" autocomplete="off">`
                     : '';
+                const scorerInput = ev.og
+                    ? '<input type="text" id="fev_ogn_' + i + '" value="' + escapeHtml(ev.ogName || '') + '" placeholder="' + ph + '" oninput="syncFixtureEvents();" class="fev-in" autocomplete="off">'
+                    : '<input type="text" id="fev_scorer_' + i + '" value="' + escapeHtml(ev.scorer || '') + '" ' + list + ' placeholder="' + ph + '" oninput="syncFixtureEvents(); updateScoreFromEvents();" class="fev-in" autocomplete="off">';
                 const card = `
                     <div class="fev-card ${cls} ${left ? 'l' : 'r'}" style="grid-column:${left ? 1 : 3};grid-row:${i + 1}">
                         <button type="button" tabindex="-1" class="fev-del" onclick="syncFixtureEvents(); removeFixtureEvent(${i})" title="Sil"><i class="fa-solid fa-xmark"></i></button>
                         <div class="fev-fields">
                             <input type="hidden" id="fev_type_${i}" value="${ev.type}">
-                            <input type="text" id="fev_scorer_${i}" value="${escapeHtml(ev.scorer || '')}" ${list} placeholder="${ph}" oninput="syncFixtureEvents(); updateScoreFromEvents();" class="fev-in" autocomplete="off">
+                            ${scorerInput}
                             ${assist}
                         </div>
                     </div>`;
@@ -16492,7 +16521,7 @@ function renderFixturePanel() {
 
             let homeGoals = 0, awayGoals = 0;
             fixtureEventsTemp.forEach(ev => {
-                const valid = ev.scorer || ev.type === 'OPP' || ev.type === 'OG';
+                const valid = ev.scorer || ev.og || ev.type === 'OPP' || ev.type === 'OG';
                 if (!valid) return;
                 if (ev.type === 'US') { weAreHome ? homeGoals++ : awayGoals++; }
                 else if (ev.type === 'OPP') { weAreHome ? awayGoals++ : homeGoals++; }

@@ -8,6 +8,8 @@
     const $ = id => document.getElementById(id);
     const css = document.createElement('style');
     css.textContent = `
+.fev-add.lgd{background:rgba(250,204,21,.1);color:#facc15;border-color:rgba(250,204,21,.5)}
+.fev-add.lgd.on{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1c1203;border-style:solid;border-color:#fbbf24;box-shadow:0 0 10px rgba(245,158,11,.5)}
 .gtl-chip{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;background:transparent;border:1px solid #334155;border-radius:999px;padding:2px 9px;cursor:pointer;transition:.18s;margin-top:2px}
 .gtl-chip i{font-size:10px}
 .gtl-chip:hover{color:#fbbf24;border-color:#a16207}
@@ -41,14 +43,16 @@ body.theme-light .gtlgc .lg-s{color:#2c2420}body.theme-light .gtlgc .lg-o,body.t
     window.gtLegendToggle = function () { const b = $('gtl-btn'); if (b) b.classList.toggle('on'); };
     function inject() {
         const box = $('mr-score-container'); if (!box || !box.parentNode) return;
+        const row = typeof window.gtBtnRow === 'function' ? window.gtBtnRow() : null; if (!row) return;
         let b = $('gtl-btn');
         if (!b) {
-            b = document.createElement('button'); b.type = 'button'; b.id = 'gtl-btn'; b.className = 'gtl-chip'; b.onclick = window.gtLegendToggle;
+            b = document.createElement('button'); b.type = 'button'; b.id = 'gtl-btn'; b.className = 'fev-add lgd'; b.onclick = window.gtLegendToggle;
             b.title = L('Efsane maçlar listesine ekle', 'Add to Legendary Matches');
-            b.innerHTML = `<i class="fa-solid fa-star"></i><span>${L('Efsane maç', 'Legendary')}</span>`;
-            box.parentNode.appendChild(b);
+            b.innerHTML = '<i class="fa-solid fa-star"></i>';
+            row.appendChild(b);
         }
         const m = cur(); b.classList.toggle('on', !!(m && m.legend));
+        if (typeof window.gtBtnOrder === 'function') window.gtBtnOrder();
     }
     if (typeof window.openMatchResultModal === 'function') {
         const o = window.openMatchResultModal;
