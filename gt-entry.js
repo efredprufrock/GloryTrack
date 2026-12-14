@@ -306,7 +306,7 @@
             const ac = o.key === 'academy', ml = o.key === 'milli', names = nm(ml ? 'milli' : ac ? 'akademi' : 'astakim');
             return `${head('Ekteki EA FC 26 kariyer modu ekran görüntüleri/videosundan ' + (ml ? 'milli takım' : ac ? 'akademi' : 'kadro') + ' oyuncularının yaşını ve genel (OVR) değerini oku.')}\n- Oyuncu adlarını aşağıdaki kadro listesindeki yazımla birebir kullan. Listede olmayan bir oyuncu görürsen okuduğun adı yaz.\n\nBeklenen biçim (örnek):\n${JSON.stringify({ type: ml ? 'national' : ac ? 'academy' : 'squad', season: sel.s, checkpoint: sel.c, players: [{ name: names[0] || 'Oyuncu Adı', age: 24, ovr: 78 }, { name: names[1] || 'Diğer Oyuncu', age: 31, ovr: 81 }] }, null, 2)}\n\nKadro listesi:\n${names.join('; ')}`;
         }
-        if (o.key === 'tables') return `${head('Ekteki EA FC 26 kariyer modu ekran görüntüleri/videosundan lig puan tablolarını oku. Her lig için takımları 1. sıradan sonuncuya doğru sırayla yaz.')}\n- Takım adlarını oyunda göründüğü gibi (resmi, kısaltmasız) yaz.\n- Ekranda görmediğin ligi "leagues" içine koyma.\n- Lig anahtarları: PL = Premier League, CH = Championship, L1 = League One, L2 = League Two.\n\nBeklenen biçim (örnek):\n${JSON.stringify({ type: 'league_tables', season: sel.s, leagues: { PL: ['Takım 1', 'Takım 2', '...'], CH: ['Takım 1', 'Takım 2', '...'], L1: ['Takım 1', 'Takım 2', '...'], L2: ['Takım 1', 'Takım 2', '...'] } }, null, 2)}`;
+        if (o.key === 'tables') return `${head('Ekteki EA FC 26 kariyer modu ekran görüntüleri/videosundan lig puan tablolarını oku. Her lig için takımları 1. sıradan sonuncuya doğru sırayla yaz.')}\n- Takım adlarını oyunda göründüğü gibi (resmi, kısaltmasız) yaz.\n- Her takım için sezon sonu puanını (pts) da yaz; puanı görmüyorsan düz takım adı yazabilirsin.\n- Ekranda görmediğin ligi "leagues" içine koyma.\n- Lig anahtarları: PL = Premier League, CH = Championship, L1 = League One, L2 = League Two.\n\nBeklenen biçim (örnek):\n${JSON.stringify({ type: 'league_tables', season: sel.s, leagues: { PL: [{ team: 'Takım 1', pts: 90 }, { team: 'Takım 2', pts: 85 }, '...'], CH: ['...'], L1: ['...'], L2: ['...'] } }, null, 2)}`;
         if (o.key === 'transfer') return `${head('Ekteki EA FC 26 kariyer modu ekran görüntüleri/videosundan kendi takımımın yaptığı transferleri oku (gelenler ve gidenler).')}\n- direction: "in" (gelen) veya "out" (giden).\n- kind: "sale" (satış/alım), "loan" (kiralık) veya "free" (bedelsiz).\n- fee: euro cinsinden tam sayı (örn. 1,65 milyon € için 1650000). Bedelsiz veya kiralık ise 0.\n- pos: ${POS} değerlerinden biri.\n- team: karşı takımın adı (gelen oyuncunun geldiği, giden oyuncunun gittiği takım).\n\nBeklenen biçim (örnek):\n${JSON.stringify({ type: 'transfers', season: sel.s, transfers: [{ direction: 'in', name: 'Oyuncu Adı', pos: 'CM', age: 24, ovr: 72, team: 'Eski Takım', fee: 350000, kind: 'sale' }, { direction: 'out', name: 'Diğer Oyuncu', pos: 'ST', age: 29, ovr: 70, team: 'Yeni Takım', fee: 0, kind: 'free' }] }, null, 2)}`;
         return '';
     }
@@ -493,9 +493,9 @@
             const lg = d.leagues || {};
             ['PL', 'CH', 'L1', 'L2'].forEach(k => {
                 if (!Array.isArray(lg[k]) || !lg[k].length) return;
-                const t = lg[k].map(x => String(x || '').trim()).filter(Boolean), exp = { PL: 20, CH: 24, L1: 24, L2: 24 }[k];
+                const ent = lg[k].map(x => (x && typeof x === 'object') ? { n: String(x.team || x.name || '').trim(), p: x.pts != null ? x.pts : x.points } : { n: String(x || '').trim(), p: null }).filter(x => x.n), t = ent.map(x => x.n), pts = ent.map(x => x.p), exp = { PL: 20, CH: 24, L1: 24, L2: 24 }[k];
                 const dup = t.length - new Set(t.map(norm)).size;
-                rows.push({ k, t, txt: `${k} · ${t.length} ${L('takım', 'teams')}`, chg: `${t[0]} … ${t[t.length - 1]}` });
+                rows.push({ k, t, pts, txt: `${k} · ${t.length} ${L('takım', 'teams')}`, chg: `${t[0]} … ${t[t.length - 1]}` });
                 if (t.length !== exp) warn.push(L(`${k}: ${t.length} takım var, ${exp} bekleniyordu.`, `${k}: ${t.length} teams, expected ${exp}.`));
                 if (dup) warn.push(L(`${k}: tekrar eden takım adı var.`, `${k}: duplicate team names.`));
             });
@@ -619,7 +619,13 @@
             pv.rows.forEach(r => { r.p.history = r.p.history || {}; const h = r.p.history[sel.s] = r.p.history[sel.s] || {}; h[sel.c + 'o'] = r.ovr; h[sel.c + 'a'] = r.age; if (!PRESENT.includes(h[sel.c + 'Type'])) h[sel.c + 'Type'] = 'continue'; });
         } else if (pv.want === 'league_tables') {
             const cur = Object.assign({}, pyramidData[sel.s] || {});
-            pv.rows.forEach(r => { cur[r.k] = r.t.map(x => (typeof pyrName === 'function' ? pyrName(x) : x)).filter(Boolean); });
+            const _pt = Object.assign({}, cur._pts || {});
+            pv.rows.forEach(r => {
+                cur[r.k] = r.t.map(x => (typeof pyrName === 'function' ? pyrName(x) : x)).filter(Boolean);
+                const o = {}; r.t.forEach((x, i) => { const v = r.pts && r.pts[i]; if (v !== null && v !== undefined && v !== '' && !isNaN(+v)) o[(typeof pyrKey === 'function' ? pyrKey(x) : String(x).toLowerCase())] = +v; });
+                if (Object.keys(o).length) _pt[r.k] = o; else delete _pt[r.k];
+            });
+            if (Object.keys(_pt).length) cur._pts = _pt; else delete cur._pts;
             pyramidData[sel.s] = cur;
             delete window.gtProv.pyr[sel.s];
             syncSeasonTrophies(sel.s);
@@ -725,12 +731,12 @@
 
     // Ayarlar sayfasına kart ekle
     function inject() {
-        const c = document.querySelector('.st-c'); if (!c || c.querySelector('.gte-card')) return;
+        const sl = document.getElementById('sx-slot-entry'); if (!sl || typeof sxInner !== 'function') return;
         const n = pendingCount();
-        const d = document.createElement('div');
-        d.className = 'gte-card flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4';
-        d.innerHTML = `<div class="flex justify-between items-center mb-1.5 sm:mb-2 flex-wrap gap-1 sm:gap-2"><span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-clipboard-check mr-2 text-emerald-400"></i>${L('Veri Girişi', 'Data Entry')}</span><span class="text-[9px] sm:text-xs font-mono font-bold ${n ? 'text-amber-300' : 'text-emerald-400'} bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">${n ? L(n + ' eksik', n + ' missing') : L('Tamam', 'Complete')}</span></div><p class="hidden sm:block text-[10px] sm:text-xs text-slate-500 mb-2 sm:mb-3">${L('31 Ağu · 31 Ara · 31 Oca · 30 Haz ölçümlerini tek yerden takip et, eksikleri gör.', 'Track the four checkpoints in one place and see what is missing.')}</p><button onclick="gtEntryOpen()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] sm:text-sm font-bold py-2 px-3 sm:py-2 sm:px-4 rounded-md sm:rounded-lg transition-colors w-full"><i class="fa-solid fa-list-check mr-1"></i> ${L('Veri Girişini Aç', 'Open Data Entry')}</button>`;
-        c.insertBefore(d, c.firstElementChild);
+        sl.classList.add('gte-card');
+        sl.innerHTML = sxInner({ icon: 'fa-clipboard-check', tag: L('Veri', 'Data'), title: L('Veri Girişi', 'Data Entry'), badge: n ? L(n + ' eksik', n + ' missing') : L('Tamam', 'Complete'), badgeCls: n ? 'mid' : 'ok',
+            desc: L('31 Ağu · 31 Ara · 31 Oca · 30 Haz ölçümlerini tek yerden takip et, eksikleri gör.', 'Track the four checkpoints in one place and see what is missing.'),
+            body: `<div class="sx-actions"><button type="button" onclick="gtEntryOpen()" class="sx-btn pri"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>${L('Veri Girişini Aç', 'Open Data Entry')}</span></button></div>` });
     }
     if (typeof window.renderSettingsPanel === 'function') {
         const o = window.renderSettingsPanel;

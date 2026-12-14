@@ -120,9 +120,7 @@
             <div class="gth-line"><span class="gth-note">${d === null ? L('Henüz indirilmedi', 'Not downloaded yet') : d === 0 ? L('Bugün indirildi', 'Downloaded today') : L(`${d} gün önce indirildi`, `Downloaded ${d} days ago`)}</span><button type="button" class="gth-btn" onclick="gtHealthBackup()">${L('Yedek indir', 'Download')}</button></div>`;
     }
     function inject() {
-        const c = document.querySelector('.st-c'); if (!c) return;
-        let d = c.querySelector('.gth-card');
-        if (!d) { d = document.createElement('div'); d.className = 'gth-card'; const e = c.querySelector('.gte-card'); c.insertBefore(d, e ? e.nextSibling : c.firstElementChild); }
+        const d = document.getElementById('sx-slot-health'); if (!d) return;
         d.innerHTML = card(); window.gtHealthPrunePreview();
     }
     function refresh() { try { inject(); chip(); } catch (e) { console.warn('gt-health:', e); } }

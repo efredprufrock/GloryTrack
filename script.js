@@ -117,6 +117,7 @@ const TR_EN = {
     // Dış katalog (Wikidata)
     "Takım ve Logo Kataloğu": "Team & Logo Catalog",
     "Katalog Güncelle": "Update Catalog",
+    "Takım ve Turnuva Yöneticisi": "Team & Tournament Manager",
     "Bir lig seç; takımları ve logoları Wikidata'dan çekilip kataloğa eklensin. Tüm kayıt slotlarında ortak kullanılır.": "Pick a league to fetch its teams and logos from Wikidata into the catalog. Shared across all save slots.",
     "1 · LİGİ BUL": "1 · FIND THE LEAGUE",
     "2 · DOĞRU KAYDI SEÇ": "2 · PICK THE RIGHT ENTRY",
@@ -803,7 +804,7 @@ const TR_EN = {
     "Boş / Normal Not": "Blank / Normal Note",
     "Zemin": "Background",
     "Tarafsız": "Neutral",
-    "İç Saha": "Home Side",
+    "İç Saha": "Home",
     "Skor": "Score",
     "Fikstür Planla": "Plan Fixture",
     "Planı Kaydet": "Save Plan",
@@ -1668,7 +1669,7 @@ function escapeHtml(str) {
         function tourLogoTile(name, size) {
             const u = tourLogoOf(name), e = tourFind(name), pad = Math.round(size * 0.14);
             const ab = `<b style="font-size:${Math.max(7, Math.round(size * 0.34))}px;color:#334155${u ? ';display:none' : ''}">${escapeHtml(e ? e.s : '')}</b>`;
-            const inner = (u ? `<img src="${escapeHtml(u)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.style.display='none';this.nextSibling.style.display='inline'">` : '') + ab;
+            const inner = (u ? `<img loading="lazy" decoding="async" src="${escapeHtml(u)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.style.display='none';this.nextSibling.style.display='inline'">` : '') + ab;
             return `<span style="width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.28)}px;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;padding:${pad}px">${inner}</span>`;
         }
         // Kapalıyken select'in sol tarafında seçili turnuvanın logosu görünsün
@@ -3344,7 +3345,7 @@ function handleFileUpload(event, type) {
             if (nameEl && nameEl.value.trim() !== q) return; // bu arada ad değiştiyse eski sonucu basma
             if (box) {
                 box.innerHTML = urls.length
-                    ? urls.map(u => `<div class="flex-shrink-0"><img src="${escapeHtml(u)}" data-url="${escapeHtml(u)}" alt="" class="tl-img" onclick="tlApply('${type}', this.dataset.url, this)" onerror="this.parentElement.remove()" title="${T('Seçmek için tıkla', 'Click to select')}"></div>`).join('')
+                    ? urls.map(u => `<div class="flex-shrink-0"><img loading="lazy" decoding="async" src="${escapeHtml(u)}" data-url="${escapeHtml(u)}" alt="" class="tl-img" onclick="tlApply('${type}', this.dataset.url, this)" onerror="this.parentElement.remove()" title="${T('Seçmek için tıkla', 'Click to select')}"></div>`).join('')
                     : `<div class="text-xs text-yellow-500 w-full text-center py-2">${T('Logo bulunamadı. Adı farklı yazmayı dene.', 'No logo found. Try another spelling.')}</div>`;
             }
             const cur = (tlUrlEl(type) || {}).value || '';
@@ -3483,7 +3484,7 @@ function handleFileUpload(event, type) {
                 // Bulunan TÜM PNG ve SVG görsellerini aşağıda yan yana sırala
                 resultsContainer.innerHTML = logoUrls.map(url => `
                     <div class="flex-shrink-0 relative group">
-                        <img src="${url}" class="w-12 h-12 object-contain bg-slate-900/90 p-1 rounded-lg cursor-pointer hover:scale-110 border-2 border-transparent ${type}-search-img transition-transform" onclick="selectSearchedLogo('${type}', '${url}', this)" title="Seçmek için tıkla">
+                        <img loading="lazy" decoding="async" src="${url}" class="w-12 h-12 object-contain bg-slate-900/90 p-1 rounded-lg cursor-pointer hover:scale-110 border-2 border-transparent ${type}-search-img transition-transform" onclick="selectSearchedLogo('${type}', '${url}', this)" title="Seçmek için tıkla">
                     </div>
                 `).join('');
             }
@@ -3586,7 +3587,7 @@ function handleFileUpload(event, type) {
 
             resultsContainer.innerHTML = results.map(url => `
                 <div class="flex-shrink-0 relative group">
-                    <img src="${url}" class="w-12 h-14 object-contain bg-slate-200/90 p-1 rounded cursor-pointer hover:scale-110 border-2 border-transparent pi-photo-search-img" onclick="selectSearchedPlayerPhoto('${url}', this)" title="Seç">
+                    <img loading="lazy" decoding="async" src="${url}" class="w-12 h-14 object-contain bg-slate-200/90 p-1 rounded cursor-pointer hover:scale-110 border-2 border-transparent pi-photo-search-img" onclick="selectSearchedPlayerPhoto('${url}', this)" title="Seç">
                 </div>
             `).join('');
         }
@@ -4122,11 +4123,11 @@ function handleFileUpload(event, type) {
                     <button class="pyr-btn bg-emerald-600 text-white" onclick="xcFetchTeams()" ${S.qid ? '' : 'disabled'}><i class="fa-solid fa-cloud-arrow-down"></i><span>Takımları getir</span></button>` : ''}
                     </div>
                     <div class="pyr-right"><h4>KATALOGDAKİ LİGLER</h4>
-                    ${saved.length ? `<div class="xc-saved">${saved.map(([k, L]) => `<div class="xc-srow">${L.logo ? `<img src="${esc(L.logo)}" alt="">` : '<i class="fa-solid fa-futbol"></i>'}<span><b>${esc(k)}</b><small><em>${(L.teams || []).length}</em> <span>takım</span> · ${new Date(L.at).toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'tr-TR')}</small></span><button onclick="xcRefreshLeague('${jsq(k)}')" title="Yenile" aria-label="Yenile"><i class="fa-solid fa-rotate"></i></button><button onclick="xcDeleteLeague('${jsq(k)}')" title="Sil" aria-label="Sil"><i class="fa-solid fa-trash"></i></button></div>`).join('')}</div>` : `<p class="pyr-hint c">Henüz dış kaynaktan lig eklenmedi.</p>`}
+                    ${saved.length ? `<div class="xc-saved">${saved.map(([k, L]) => `<div class="xc-srow">${L.logo ? `<img loading="lazy" decoding="async" src="${esc(L.logo)}" alt="">` : '<i class="fa-solid fa-futbol"></i>'}<span><b>${esc(k)}</b><small><em>${(L.teams || []).length}</em> <span>takım</span> · ${new Date(L.at).toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'tr-TR')}</small></span><button onclick="xcRefreshLeague('${jsq(k)}')" title="Yenile" aria-label="Yenile"><i class="fa-solid fa-rotate"></i></button><button onclick="xcDeleteLeague('${jsq(k)}')" title="Sil" aria-label="Sil"><i class="fa-solid fa-trash"></i></button></div>`).join('')}</div>` : `<p class="pyr-hint c">Henüz dış kaynaktan lig eklenmedi.</p>`}
                     <p class="pyr-hint">Wikidata ücretsiz ve açık bir kaynaktır. Alt liglerde bazı takımların logosu eksik olabilir.</p></div></div>`;
             } else if (S.step === 'review') {
                 const on = S.rows.filter(r => r.on).length;
-                body = `<div class="xc-rv-top">${S.llogo ? `<img src="${esc(S.llogo)}" alt="">` : ''}<div class="min-w-0"><label class="pyr-hint">Lig adı (sitede bu adla kaydedilir)</label><input id="xc-lgname" class="xc-in" value="${esc(S.lgName)}"></div>
+                body = `<div class="xc-rv-top">${S.llogo ? `<img loading="lazy" decoding="async" src="${esc(S.llogo)}" alt="">` : ''}<div class="min-w-0"><label class="pyr-hint">Lig adı (sitede bu adla kaydedilir)</label><input id="xc-lgname" class="xc-in" value="${esc(S.lgName)}"></div>
                     ${S.season ? `<span class="xc-src"><i class="fa-solid fa-calendar"></i> ${esc(S.season)}</span>` : `<span class="xc-src"><i class="fa-solid fa-circle-info"></i> <span>Güncel lig üyeliği</span></span>`}</div>
                     <div class="xc-tools"><button class="pyr-btn" onclick="xcToggleAll(true)">Tümünü seç</button><button class="pyr-btn" onclick="xcToggleAll(false)">Hiçbirini seçme</button><span class="pyr-hint">Adlara tıklayıp düzenleyebilirsin. FC26 kataloğunda logosu olan takımlar varsayılan olarak seçili değildir.</span></div>
                     <div class="xc-list">${S.rows.map((r, i) => `<label class="xc-row ${r.on ? '' : 'off'}"><input type="checkbox" ${r.on ? 'checked' : ''} onchange="xcToggle(${i},this.checked);this.closest('.xc-row').classList.toggle('off',!this.checked)">
@@ -4232,6 +4233,12 @@ function handleFileUpload(event, type) {
             if (keepFocus) { const i = document.getElementById('lo-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
         }
 
+        // Ayarlar sayfası kart yapısı (gt-settings.css: .sx-*). gt-entry / gt-health / gt-registry de bunu kullanır.
+        function sxInner(o) {
+            return `<header class="sx-ch"><span class="sx-ic" aria-hidden="true"><i class="fa-solid ${o.icon}"></i></span><div class="sx-ct"><span class="sx-tag">${o.tag || ''}</span><h4>${o.title}</h4></div>${o.badgeId ? `<span id="${o.badgeId}" class="sx-badge"></span>` : o.badge ? `<span class="sx-badge ${o.badgeCls || ''}">${o.badgeRaw ? o.badge : escapeHtml(String(o.badge))}</span>` : ''}</header>${o.desc ? `<p class="sx-desc">${o.desc}</p>` : ''}${o.body || ''}`;
+        }
+        function sxCard(o) { return `<article class="sx-card${o.danger ? ' danger' : ''}" data-tone="${o.tone || 'slate'}"${o.id ? ` id="${o.id}"` : ''}>${sxInner(o)}</article>`; }
+
         function renderSettingsPanel() {
             // Calculate localStorage usage
             let usedBytes = 0;
@@ -4273,183 +4280,68 @@ function handleFileUpload(event, type) {
             const logo2 = getSlotLogo(2);
             const logo3 = getSlotLogo(3);
 
+            const stT = (tr, en) => (currentLang === 'en' ? en : tr);
+            const slotHtml = (n, logo, has) => {
+                const on = activeSlot === String(n);
+                return `<div class="sx-slot-wrap">
+                    <button type="button" onclick="switchCareerSlot(${n})" class="sx-slot${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${stT('Kayıt Slotu', 'Save Slot')} ${n}${on ? ' (' + stT('aktif', 'active') + ')' : ''}">
+                        ${logo ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="sx-slot-logo">` : `<span class="sx-slot-n" aria-hidden="true">${n}</span>`}
+                        <span class="sx-slot-l">${stT('Kayıt Slotu', 'Save Slot')} ${n}</span>
+                        ${on ? `<span class="sx-slot-on">${stT('Aktif', 'Active')}</span>` : `<span class="sx-slot-on off">${has ? stT('Dolu', 'In use') : stT('Boş', 'Empty')}</span>`}
+                    </button>
+                    ${has ? `<button type="button" onclick="deleteCareerSlot(${n})" class="sx-slot-del" title="${stT('Slotu Temizle', 'Clear slot')}" aria-label="${stT('Slotu Temizle', 'Clear slot')} ${n}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
+                </div>`;
+            };
+            const pctNum = parseFloat(pct);
+            const stTone = pctNum >= 80 ? 'bad' : pctNum >= 50 ? 'mid' : 'ok';
+            const histOff = `<button type="button" class="sx-btn" disabled title="${stT('Buluta bağlanınca açılır', 'Available when connected to cloud')}"><i class="fa-solid fa-cloud" aria-hidden="true"></i><span>${stT('Bulut yedekleri', 'Cloud backups')}</span></button>`;
+            const cards = [
+                sxCard({ tone: 'amber', icon: 'fa-folder-open', tag: stT('Kariyer', 'Career'), title: stT('Kariyer Yönetimi (Kayıt Slotları)', 'Career Management (Save Slots)'),
+                    desc: stT('Farklı takımlarla yeni kariyerlere başlamak için kayıt slotları arasında geçiş yapabilirsiniz.', 'Switch between save slots to run separate careers.'),
+                    body: `<div class="sx-slots" role="group" aria-label="${stT('Kayıt slotları', 'Save slots')}">${slotHtml(1, logo1, has1)}${slotHtml(2, logo2, has2)}${slotHtml(3, logo3, has3)}</div>` }),
+                `<article class="sx-card" id="sx-slot-entry" data-tone="emerald"></article>`,
+                sxCard({ tone: 'violet', icon: 'fa-rotate-left', tag: stT('Kariyer', 'Career'), title: stT('Geri Al ve Yedekler', 'Undo & Backups'), 
+                    desc: stT('Yanlışlıkla silinenleri geri getir: bu cihazdaki son 30 değişiklik ve buluttaki günlük yedekler.', 'Bring back anything deleted by mistake: the last 30 changes on this device and daily cloud backups.'),
+                    body: `<span id="st-hist-last" class="sx-last"></span><div class="sx-actions two"><button type="button" onclick="openHistoryModal()" class="sx-btn pri"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>${stT('Değişiklik geçmişi', 'Change history')}</span></button>${currentUser ? `<button type="button" onclick="openBackupsModal()" class="sx-btn"><i class="fa-solid fa-cloud" aria-hidden="true"></i><span>${stT('Bulut yedekleri', 'Cloud backups')}</span></button>` : histOff}</div>${(setTimeout(stHistFill, 0), '')}` }),
+                sxCard({ tone: 'blue', icon: 'fa-file-export', tag: stT('Veri', 'Data'), title: stT('Yedekle ve Geri Yükle', 'Export & Import'),
+                    desc: stT('Kariyerinin .json yedeğini indir ya da daha önce aldığın yedeği yükle.', 'Download a .json backup of your career or load one back.'),
+                    body: `<input type="file" id="import-file" class="sx-hidden" accept=".json" onchange="importJSON(event)">
+                        <div class="sx-actions two"><button type="button" onclick="exportJSON()" class="sx-btn pri"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>${stT('Yedek İndir', 'Download Backup')}</span></button>
+                        <button type="button" onclick="document.getElementById('import-file').click()" class="sx-btn"><i class="fa-solid fa-file-import" aria-hidden="true"></i><span>${stT('Yedekten Yükle', 'Load Backup')}</span></button></div>` }),
+                (typeof rgSettingsCard === 'function' ? rgSettingsCard() : ''),
+                sxCard({ tone: 'cyan', icon: 'fa-globe', tag: stT('Takım ve Medya', 'Teams & Media'), title: stT('Takım ve Logo Kataloğu', 'Team & Logo Catalog'), badge: `${Object.keys(xcLoad().leagues).length} ${stT('lig', 'leagues')} · ${xcAllTeams().length} ${stT('takım', 'teams')}`,
+                    desc: stT('Bir lig seç; takımları ve logoları Wikidata\'dan çekilip kataloğa eklensin. Tüm kayıt slotlarında ortak kullanılır.', 'Pick a league to fetch its teams and logos from Wikidata into the catalog. Shared across all save slots.'),
+                    body: `<div class="sx-actions"><button type="button" onclick="xcOpen()" class="sx-btn pri"><i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i><span>${stT('Katalog Güncelle', 'Update Catalog')}</span></button></div>` }),
+                sxCard({ tone: 'violet', icon: 'fa-palette', tag: stT('Takım ve Medya', 'Teams & Media'), title: stT('Turnuva Renkleri', 'Tournament Colors'), badge: `${Object.keys(tcLoad()).length} ${stT('renk', 'colors')}`,
+                    desc: stT('Lig ve turnuva kartlarında kullanılan renkleri değiştir.', 'Change the colors used on league and tournament cards.'),
+                    body: `<div class="sx-actions"><button type="button" onclick="tcOpen()" class="sx-btn"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span>${stT('Renkleri Düzenle', 'Edit Colors')}</span></button></div>` }),
+                sxCard({ tone: 'blue', icon: 'fa-circle-half-stroke', tag: stT('Takım ve Medya', 'Teams & Media'), title: stT('Logo Kontürleri', 'Logo Outlines'), badge: `${loLoad().size} ${stT('logo', 'logos')}`,
+                    desc: stT('Koyu zeminde kaybolan logolara tek tek ince bir çizgi ekle.', 'Add a thin outline to individual logos that get lost on dark backgrounds.'),
+                    body: `<div class="sx-actions"><button type="button" onclick="loOpen()" class="sx-btn"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i><span>${stT('Logoları Seç', 'Choose Logos')}</span></button></div>` }),
+                sxCard({ tone: 'amber', icon: 'fa-circle-half-stroke', tag: stT('Görünüm', 'Appearance'), title: stT('Arayüz ve Dil', 'Interface & Language'),
+                    body: `<div class="sx-actions two"><button type="button" onclick="toggleTheme()" class="sx-btn"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span>${stT('Tema Değiştir', 'Change Theme')}</span></button>
+                        <button type="button" onclick="toggleLanguage(); renderSettingsPanel();" class="sx-btn"><i class="fa-solid fa-language" aria-hidden="true"></i><span>${stT('Dil', 'Language')}: <b id="btn-lang-label">${currentLang === 'en' ? 'EN' : 'TR'}</b></span></button></div>` }),
+                sxCard({ tone: 'blue', icon: 'fa-cloud', tag: stT('Hesap', 'Account'), title: stT('Bulut Senkronizasyonu', 'Cloud Synchronization'),
+                    badge: currentUser ? `${currentUser.photoURL ? `<img loading="lazy" decoding="async" src="${currentUser.photoURL}" alt="" class="sx-av" referrerpolicy="no-referrer">` : ''}${escapeHtml(currentUser.email || currentUser.displayName || stT('Bağlı', 'Connected'))}` : stT('Bağlı değil', 'Not connected'), badgeRaw: true, badgeCls: currentUser ? 'ok' : '',
+                    desc: currentUser ? stT('Bu Google hesabıyla giriş yaptığınız her cihazda aynı kariyer verisine ulaşırsınız.', 'You get the same career data on every device signed in with this Google account.') : stT('Verilerinizi diğer cihazlarınızdan da görmek için Google hesabınızla giriş yapın.', 'Sign in with your Google account to view your data from your other devices.'),
+                    body: `<div class="sx-actions"><button type="button" onclick="${currentUser ? 'signOutOfCloud()' : 'signInWithGoogle()'}" class="sx-btn ${currentUser ? '' : 'pri'}"><i class="fa-solid ${currentUser ? 'fa-right-from-bracket' : 'fa-cloud-arrow-up'}" aria-hidden="true"></i><span>${currentUser ? stT('Hesaptan Çık', 'Sign out') : stT('Buluta Bağlan', 'Connect to Cloud')}</span></button></div><div class="sx-links">${cloudLinksHtml()}</div>` }),
+                sxCard({ tone: 'emerald', icon: 'fa-database', tag: stT('Veri', 'Data'), title: stT('Tarayıcı Depolama Kullanımı', 'Browser Storage Usage'), badge: `${storageDisplay} / ${maxMB} MB`, badgeCls: stTone,
+                    body: `<div class="sx-meter ${stTone}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctNum}" aria-label="${stT('Depolama kullanımı', 'Storage usage')}"><span style="width:${pctNum}%"></span></div>
+                        <p class="sx-desc">%${pct} ${stT('kullanılıyor.', 'used.')} ${pctNum >= 80 ? '⚠️ ' + stT('Depolama alanı dolmak üzere! Yedek alıp bazı verileri temizleyin.', 'Storage almost full! Back up and clean some data.') : stT('Yedek almayı unutmayın.', 'Remember to take a backup.')}</p>
+                        <div class="sx-actions"><button type="button" onclick="optimizeStoredImages()" class="sx-btn"><i class="fa-solid fa-compress" aria-hidden="true"></i><span>${stT('Fotoğrafları Küçült', 'Shrink Photos')}</span></button></div>` }),
+                `<article class="sx-card sx-health gth-card" id="sx-slot-health" data-tone="rose"></article>`,
+                sxCard({ tone: 'rose', danger: true, icon: 'fa-triangle-exclamation', tag: stT('Tehlikeli bölge', 'Danger zone'), title: stT('Kariyeri Sıfırla (Tehlikeli İşlem)', 'Reset Career (Dangerous Action)'),
+                    desc: stT('Tarayıcıdaki tüm kariyer verilerini geri dönülemez şekilde siler. Sıfırlamadan önce yedek aldığınızdan emin olun.', 'Permanently deletes all career data in the browser (irreversibly). Make sure to take a backup before resetting.'),
+                    body: `<div class="sx-actions"><button type="button" onclick="resetData()" class="sx-btn dng"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>${stT('Tüm Verileri Sil ve Başa Dön', 'Delete All Data and Start Over')}</span></button></div>` })
+            ];
+
             let html = `
-                <div class="st-wrap w-full max-w-4xl mx-auto flex flex-col h-full">
-                    <div class="mb-2 sm:mb-6 px-2 shrink-0">
-                        <h3 class="text-lg sm:text-2xl font-bold text-white text-left"><i class="fa-solid fa-gear text-emerald-500 mr-2"></i>Ayarlar ve Veritabanı</h3>
-                        <p class="hidden sm:block text-slate-400 text-xs sm:text-sm mt-1 text-left">Tüm kariyer verileriniz anlık olarak tarayıcınıza kaydedilmektedir. Farklı bir tarayıcıya veya cihaza aktarmak için aşağıdaki yedekleme araçlarını kullanın.</p>
-                    </div>
-                    
-                    <div class="bg-slate-900 border border-slate-700 rounded-lg sm:rounded-xl p-2 sm:p-6 shadow-lg flex-1 overflow-auto hide-scrollbar flex flex-col gap-2 sm:gap-0 st-c">
-                        
-                        <!-- Görünüm ve Dil -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-4">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-palette mr-2 text-purple-400"></i>Arayüz ve Dil</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2 sm:gap-4 flex-1">
-                                <button onclick="toggleTheme()" class="bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-lg py-2 px-2 sm:p-3 flex flex-col items-center justify-center gap-1 sm:gap-2 transition-colors h-full">
-                                    <i class="fa-solid fa-circle-half-stroke text-base sm:text-2xl text-yellow-500"></i>
-                                    <span class="text-[9px] sm:text-xs font-bold text-slate-300 text-center">Tema Değiştir</span>
-                                </button>
-                                <button onclick="toggleLanguage(); renderSettingsPanel();" class="bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-lg py-2 px-2 sm:p-3 flex flex-col items-center justify-center gap-1 sm:gap-2 transition-colors h-full">
-                                    <i class="fa-solid fa-language text-base sm:text-2xl text-blue-400"></i>
-                                    <span class="text-[9px] sm:text-xs font-bold text-slate-300 text-center leading-tight">Dil Değiştir<br><span class="hidden sm:inline">Switch Language</span></span>
-                                    <span class="text-[7px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest mt-0">ŞU AN: <span id="btn-lang-label" class="text-emerald-400">${currentLang === 'en' ? 'EN' : 'TR'}</span></span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Turnuva renkleri -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-2 flex-wrap gap-1 sm:gap-2">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-palette mr-2 text-purple-400"></i>Turnuva Renkleri</span>
-                                <span class="text-[9px] sm:text-xs font-mono font-bold text-slate-400 bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">${Object.keys(tcLoad()).length} <span>renk</span></span>
-                            </div>
-                            <p class="hidden sm:block text-[10px] sm:text-xs text-slate-500 mb-2 sm:mb-3">Lig ve turnuva kartlarında kullanılan renkleri değiştir.</p>
-                            <button onclick="tcOpen()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] sm:text-sm font-bold py-2 px-3 sm:py-2 sm:px-4 rounded-md sm:rounded-lg transition-colors w-full sm:w-auto mt-1 sm:mt-0">
-                                <i class="fa-solid fa-droplet mr-1"></i> Renkleri Düzenle
-                            </button>
-                        </div>
-
-                        <!-- Logo kontürleri -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-2 flex-wrap gap-1 sm:gap-2">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-circle-half-stroke mr-2 text-sky-400"></i>Logo Kontürleri</span>
-                                <span class="text-[9px] sm:text-xs font-mono font-bold text-slate-400 bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">${loLoad().size} <span>logo</span></span>
-                            </div>
-                            <p class="hidden sm:block text-[10px] sm:text-xs text-slate-500 mb-2 sm:mb-3">Koyu zeminde kaybolan logolara tek tek ince bir çizgi ekle.</p>
-                            <button onclick="loOpen()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] sm:text-sm font-bold py-2 px-3 sm:py-2 sm:px-4 rounded-md sm:rounded-lg transition-colors w-full sm:w-auto mt-1 sm:mt-0">
-                                <i class="fa-solid fa-pen-ruler mr-1"></i> Logoları Seç
-                            </button>
-                        </div>
-
-                        <!-- Cloud Sync Card -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-2 flex-wrap gap-1 sm:gap-2">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-cloud mr-2 text-blue-400"></i>Bulut Senkronizasyonu</span>
-                                ${currentUser
-                                    ? `<span class="flex items-center gap-1 sm:gap-2 text-[9px] sm:text-xs font-bold text-emerald-400 bg-emerald-900/30 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
-                                         ${currentUser.photoURL ? `<img src="${currentUser.photoURL}" class="w-3 h-3 sm:w-5 sm:h-5 rounded-full" referrerpolicy="no-referrer">` : ''}
-                                         ${currentUser.email || currentUser.displayName || 'Bağlı'}
-                                       </span>`
-                                    : `<span class="text-[9px] sm:text-xs font-mono font-bold text-slate-400 bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">Bağlı değil</span>`
-                                }
-                            </div>
-                            <p class="hidden sm:block text-[10px] sm:text-xs text-slate-500 mb-2 sm:mb-3">${currentUser ? 'Bu Google hesabıyla giriş yaptığınız her cihazda aynı kariyer verisine ulaşırsınız.' : 'Verilerinizi diğer cihazlarınızdan da görmek için Google hesabınızla giriş yapın.'}</p>
-                            <button onclick="${currentUser ? 'signOutOfCloud()' : 'signInWithGoogle()'}" class="${currentUser ? 'bg-slate-700 hover:bg-slate-600' : 'bg-blue-600 hover:bg-blue-500'} text-white text-[10px] sm:text-sm font-bold py-2 px-3 sm:py-2 sm:px-4 rounded-md sm:rounded-lg transition-colors w-full sm:w-auto mt-1 sm:mt-0">
-                                <i class="fa-solid ${currentUser ? 'fa-right-from-bracket' : 'fa-cloud-arrow-up'} mr-1"></i> ${currentUser ? 'Hesaptan Çık' : 'Buluta Bağlan'}
-                            </button>
-                            ${cloudLinksHtml()}
-                        </div>
-                        
-                        <!-- Storage Usage Bar -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-2">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-database mr-2 text-emerald-500"></i>Tarayıcı Depolama Kullanımı</span>
-                                <span class="text-[9px] sm:text-sm font-mono font-bold ${pct >= 80 ? 'text-red-400' : pct >= 50 ? 'text-yellow-400' : 'text-emerald-400'}">${storageDisplay} / ${maxMB} MB</span>
-                            </div>
-                            <div class="w-full bg-slate-700 rounded-full h-1.5 sm:h-2.5">
-                                <div class="${barColor} h-1.5 sm:h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
-                            </div>
-                            <button onclick="optimizeStoredImages()" class="mt-2 w-full text-[10px] sm:text-xs font-bold text-slate-300 bg-slate-900 border border-slate-600 rounded-lg py-1.5 hover:bg-slate-700 transition-colors"><i class="fa-solid fa-compress mr-1.5"></i>Fotoğrafları Küçült</button>
-                            <p class="hidden sm:block text-[9px] sm:text-xs text-slate-500 mt-1.5 sm:mt-2">%${pct} kullanılıyor. ${pct >= 80 ? '⚠️ Depolama alanı dolmak üzere! Yedek alıp bazı verileri temizleyin.' : 'Yedek almayı unutmayın.'}</p>
-                        </div>
-
-                        <!-- Kariyer Slotları -->
-                        <div class="flex-[1.2] sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-4">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-folder-open mr-2 text-yellow-400"></i>Kariyer Yönetimi (Kayıt Slotları)</span>
-                            </div>
-                            <p class="hidden sm:block text-[10px] sm:text-xs text-slate-400 mb-2 sm:mb-3">Farklı takımlarla yeni kariyerlere başlamak için kayıt slotları arasında geçiş yapabilirsiniz.</p>
-                            <div class="grid grid-cols-3 gap-2 sm:gap-2 flex-1">
-                                <div class="relative group h-full">
-                                    <button onclick="switchCareerSlot(1)" class="w-full h-full py-2 sm:py-2 px-1 sm:px-3 rounded-md sm:rounded-lg font-bold border-2 transition-all flex flex-col items-center justify-center gap-1.5 sm:gap-2 ${activeSlot === '1' ? 'border-emerald-500 bg-emerald-900/30 text-emerald-400' : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-white'}">
-                                        ${logo1 ? `<img src="${logo1}" class="w-5 h-5 sm:w-8 sm:h-8 object-contain drop-shadow-md">` : `<i class="fa-solid fa-1 text-sm sm:text-xl"></i>`}
-                                        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-center">Kayıt Slotu 1</span>
-                                    </button>
-                                    ${has1 ? `<button onclick="deleteCareerSlot(1)" class="absolute -top-1 -right-1 sm:top-1 sm:right-1 opacity-100 sm:opacity-0 group-hover:opacity-100 bg-red-900/80 hover:bg-red-500 text-red-200 hover:text-white rounded w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[8px] sm:text-[10px] transition-all z-10 shadow-lg" title="Slotu Temizle"><i class="fa-solid fa-trash"></i></button>` : ''}
-                                </div>
-                                <div class="relative group h-full">
-                                    <button onclick="switchCareerSlot(2)" class="w-full h-full py-2 sm:py-2 px-1 sm:px-3 rounded-md sm:rounded-lg font-bold border-2 transition-all flex flex-col items-center justify-center gap-1.5 sm:gap-2 ${activeSlot === '2' ? 'border-emerald-500 bg-emerald-900/30 text-emerald-400' : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-white'}">
-                                        ${logo2 ? `<img src="${logo2}" class="w-5 h-5 sm:w-8 sm:h-8 object-contain drop-shadow-md">` : `<i class="fa-solid fa-2 text-sm sm:text-xl"></i>`}
-                                        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-center">Kayıt Slotu 2</span>
-                                    </button>
-                                    ${has2 ? `<button onclick="deleteCareerSlot(2)" class="absolute -top-1 -right-1 sm:top-1 sm:right-1 opacity-100 sm:opacity-0 group-hover:opacity-100 bg-red-900/80 hover:bg-red-500 text-red-200 hover:text-white rounded w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[8px] sm:text-[10px] transition-all z-10 shadow-lg" title="Slotu Temizle"><i class="fa-solid fa-trash"></i></button>` : ''}
-                                </div>
-                                <div class="relative group h-full">
-                                    <button onclick="switchCareerSlot(3)" class="w-full h-full py-2 sm:py-2 px-1 sm:px-3 rounded-md sm:rounded-lg font-bold border-2 transition-all flex flex-col items-center justify-center gap-1.5 sm:gap-2 ${activeSlot === '3' ? 'border-emerald-500 bg-emerald-900/30 text-emerald-400' : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-white'}">
-                                        ${logo3 ? `<img src="${logo3}" class="w-5 h-5 sm:w-8 sm:h-8 object-contain drop-shadow-md">` : `<i class="fa-solid fa-3 text-sm sm:text-xl"></i>`}
-                                        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-center">Kayıt Slotu 3</span>
-                                    </button>
-                                    ${has3 ? `<button onclick="deleteCareerSlot(3)" class="absolute -top-1 -right-1 sm:top-1 sm:right-1 opacity-100 sm:opacity-0 group-hover:opacity-100 bg-red-900/80 hover:bg-red-500 text-red-200 hover:text-white rounded w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[8px] sm:text-[10px] transition-all z-10 shadow-lg" title="Slotu Temizle"><i class="fa-solid fa-trash"></i></button>` : ''}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Geri Al ve Yedekler -->
-                        <div class="st-undo bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="st-undo-hd">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-rotate-left mr-2" style="color:#a78bfa"></i>Geri Al ve Yedekler</span>
-                                <span id="st-hist-last" class="st-undo-last"></span>
-                            </div>
-                            <p class="st-undo-desc">Yanlışlıkla silinenleri geri getir: bu cihazdaki son 30 değişiklik ve buluttaki günlük yedekler.</p>
-                            <div class="st-undo-btns">
-                                <button type="button" onclick="openHistoryModal()" class="st-ub st-ub-h"><i class="fa-solid fa-clock-rotate-left"></i> <span>Değişiklik geçmişi</span></button>
-                                ${currentUser ? `<button type="button" onclick="openBackupsModal()" class="st-ub st-ub-b"><i class="fa-solid fa-cloud"></i> <span>Bulut yedekleri</span></button>` : `<button type="button" class="st-ub st-ub-off" disabled title="${currentLang === 'en' ? 'Available when connected to cloud' : 'Buluta bağlanınca açılır'}"><i class="fa-solid fa-cloud"></i> <span>Bulut yedekleri</span></button>`}
-                            </div>
-                            ${(setTimeout(stHistFill, 0), '')}
-                        </div>
-
-                        <!-- Dış katalog (Wikidata) -->
-                        <div class="flex-1 sm:flex-none flex flex-col justify-center sm:block sm:mb-6 bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-4">
-                            <div class="flex justify-between items-center mb-1.5 sm:mb-2 flex-wrap gap-1 sm:gap-2">
-                                <span class="text-[10px] sm:text-sm font-bold text-slate-300"><i class="fa-solid fa-globe mr-2 text-cyan-400"></i>Takım ve Logo Kataloğu</span>
-                                <span class="text-[9px] sm:text-xs font-mono font-bold text-slate-400 bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">${Object.keys(xcLoad().leagues).length} lig · ${xcAllTeams().length} takım</span>
-                            </div>
-                            <p class="hidden sm:block text-[10px] sm:text-xs text-slate-500 mb-2 sm:mb-3">Bir lig seç; takımları ve logoları Wikidata'dan çekilip kataloğa eklensin. Tüm kayıt slotlarında ortak kullanılır.</p>
-                            <button onclick="xcOpen()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] sm:text-sm font-bold py-2 px-3 sm:py-2 sm:px-4 rounded-md sm:rounded-lg transition-colors w-full sm:w-auto mt-1 sm:mt-0">
-                                <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Katalog Güncelle
-                            </button>
-                        </div>
-
-                        <!-- Export / Import / Reset -->
-                        <div class="flex-1 sm:flex-none grid grid-cols-2 md:grid-cols-2 gap-2 sm:gap-6 mt-0">
-                            
-                            <div class="bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-6 relative overflow-hidden flex flex-col justify-center sm:justify-between items-center sm:items-start h-full">
-                                <div class="hidden sm:block absolute -bottom-4 -right-4 p-4 opacity-10 pointer-events-none"><i class="fa-solid fa-download text-[150px] text-emerald-500"></i></div>
-                                <div class="hidden sm:block mb-0">
-                                    <h4 class="text-lg font-bold text-emerald-400 mb-2 relative z-10">Verileri Dışa Aktar</h4>
-                                    <p class="text-sm text-slate-400 mb-6 relative z-10 leading-tight">Mevcut kariyerinizin yedeğini <span class="text-emerald-300 font-bold">.json</span> formatında bilgisayarınıza indirebilirsiniz.</p>
-                                </div>
-                                <button onclick="exportJSON()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 sm:py-3 px-2 sm:px-6 rounded-md sm:rounded-lg w-full text-[10px] sm:text-base transition-colors flex items-center justify-center gap-1.5 sm:gap-2 relative z-10 shadow-sm sm:shadow-lg h-full sm:h-auto">
-                                    <i class="fa-solid fa-file-export"></i> <span class="sm:hidden">Dışa Aktar</span><span class="hidden sm:inline">Yedek İndir (.json)</span>
-                                </button>
-                            </div>
-
-                            <div class="bg-slate-800 border border-slate-600 rounded-lg sm:rounded-xl p-2 sm:p-6 relative overflow-hidden flex flex-col justify-center sm:justify-between items-center sm:items-start h-full">
-                                <div class="hidden sm:block absolute -bottom-4 -right-4 p-4 opacity-10 pointer-events-none"><i class="fa-solid fa-upload text-[150px] text-blue-500"></i></div>
-                                <div class="hidden sm:block mb-0">
-                                    <h4 class="text-lg font-bold text-blue-400 mb-2 relative z-10">Verileri İçeri Aktar</h4>
-                                    <p class="text-sm text-slate-400 mb-6 relative z-10 leading-tight">Daha önce aldığınız veya başka bir cihazdan taşıdığınız yedeği (.json) sisteme yükleyin.</p>
-                                </div>
-                                <input type="file" id="import-file" class="hidden" accept=".json" onchange="importJSON(event)">
-                                <button onclick="document.getElementById('import-file').click()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 sm:py-3 px-2 sm:px-6 rounded-md sm:rounded-lg w-full text-[10px] sm:text-base transition-colors flex items-center justify-center gap-1.5 sm:gap-2 relative z-10 shadow-sm sm:shadow-lg h-full sm:h-auto">
-                                    <i class="fa-solid fa-file-import"></i> <span class="sm:hidden">İçeri Aktar</span><span class="hidden sm:inline">Yedekten Yükle (.json)</span>
-                                </button>
-                            </div>
-                            
-                            <div class="bg-slate-800 border border-red-900/50 rounded-lg sm:rounded-xl p-2 sm:p-6 relative overflow-hidden col-span-2 flex flex-col justify-center h-full">
-                                <div class="hidden sm:block absolute top-1/2 -translate-y-1/2 right-4 p-4 opacity-10 pointer-events-none"><i class="fa-solid fa-triangle-exclamation text-[120px] text-red-500"></i></div>
-                                <h4 class="hidden sm:block text-lg font-bold text-red-500 mb-2 relative z-10">Kariyeri Sıfırla (Tehlikeli İşlem)</h4>
-                                <p class="hidden sm:block text-sm text-slate-400 mb-6 relative z-10 max-w-xl leading-tight">Tarayıcıdaki tüm kariyer verilerini <span class="text-red-400 font-bold">geri dönülemez şekilde</span> siler. Sıfırlamadan önce yedek aldığınızdan emin olun.</p>
-                                <button onclick="resetData()" class="bg-red-900/80 hover:bg-red-700 text-red-100 font-bold py-2 sm:py-3 px-2 sm:px-6 rounded-md sm:rounded-lg transition-colors flex items-center justify-center gap-1.5 sm:gap-2 relative z-10 w-full sm:w-fit text-[10px] sm:text-base h-full sm:h-auto">
-                                    <i class="fa-solid fa-trash"></i> <span class="sm:hidden">Sıfırla</span><span class="hidden sm:inline">Tüm Verileri Sil ve Başa Dön</span>
-                                </button>
-                            </div>
-
-                        </div>
-                    </div>
+                <div class="sx">
+                    <header class="sx-hd">
+                        <h3><i class="fa-solid fa-gear" aria-hidden="true"></i> Ayarlar ve Veritabanı</h3>
+                        <p>Tüm kariyer verileriniz anlık olarak tarayıcınıza kaydedilmektedir. Farklı bir tarayıcıya veya cihaza aktarmak için aşağıdaki yedekleme araçlarını kullanın.</p>
+                    </header>
+                    <div class="sx-grid">${[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 12], [11]].map(c => `<div class="sx-col">${c.map(i => cards[i]).join('')}</div>`).join('')}</div>
                 </div>
             `;
             updateContentArea(html);
@@ -4525,7 +4417,7 @@ function handleFileUpload(event, type) {
             const ml = m.name ? (m.logoUrl || getTeamLogoByName(m.name)) : '';
             if (kl && ml) {
                 const t = ctx === 'milli' ? m : k, u = ctx === 'milli' ? ml : kl;
-                return `<img src="${escapeHtml(u)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" class="hctx-lg" onerror="this.replaceWith(document.createTextNode('${ctx === 'milli' ? 'Milli' : 'Kulüp'}'))">`;
+                return `<img loading="lazy" decoding="async" src="${escapeHtml(u)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" class="hctx-lg" onerror="this.replaceWith(document.createTextNode('${ctx === 'milli' ? 'Milli' : 'Kulüp'}'))">`;
             }
             return ctx === 'milli' ? 'Milli' : 'Kulüp';
         }
@@ -4553,7 +4445,7 @@ function handleFileUpload(event, type) {
                 const hasOvr = cur && cur.ovr !== null && cur.ovr !== undefined && cur.ovr !== '';
                 const pc = homeXiPosColor(node.pos);
                 const photoHtml = photo
-                    ? `<img src="${photo}" alt="" class="xi-img">`
+                    ? `<img loading="lazy" decoding="async" src="${photo}" alt="" class="xi-img">`
                     : `<div class="xi-ph">${escapeHtml((node.name || '?').charAt(0).toUpperCase())}</div>`;
                 const left = Math.min(94, Math.max(6, parseFloat(node.x) || 0));
                 const top = Math.min(92, Math.max(8, parseFloat(node.y) || 0));
@@ -4790,7 +4682,7 @@ function handleFileUpload(event, type) {
                 const as = hasScore(m) ? m.awayScore : '-';
                 const tourLogo = getCompetitionLogo(m.tournament);
                 const tourHtml = tourLogo
-                    ? `<img src="${tourLogo}" alt="${escapeHtml(m.tournament || '')}" title="${escapeHtml(m.tournament || '')}" class="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0">`
+                    ? `<img loading="lazy" decoding="async" src="${tourLogo}" alt="${escapeHtml(m.tournament || '')}" title="${escapeHtml(m.tournament || '')}" class="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0">`
                     : `<span class="text-[10px] text-slate-400 truncate min-w-0 max-w-[90px] sm:max-w-[130px]" title="${escapeHtml(m.tournament || '')}">${escapeHtml(m.tournament || '')}</span>`;
 
                 let resultClass = '';
@@ -4864,9 +4756,9 @@ function handleFileUpload(event, type) {
                 ${roundHtml}
             </div>
             <div class="flex items-center justify-center gap-2 sm:gap-3">
-                <img src="${homeLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
+                <img loading="lazy" decoding="async" src="${homeLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
                 <span class="score-display ${resultClass ? 'score-' + resultClass.replace('frow-', '') : 'text-white'} text-sm sm:text-base font-black w-10 sm:w-14 text-center">${hs}:${as}${window.gtPenBadge ? window.gtPenBadge(m) : ''}</span>
-                <img src="${awayLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
+                <img loading="lazy" decoding="async" src="${awayLogo}" class="${highlight ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-5 h-5 sm:w-6 sm:h-6'} object-contain">
             </div>
             ${badgesHtml}
         </div>`;
@@ -5108,7 +5000,7 @@ function handleFileUpload(event, type) {
             const photo = getPlayerPhotoByName(name);
             const canon = homePosCanon(pos);
             const photoHtml = photo
-                ? `<img src="${photo}" class="w-5 h-5 rounded-full object-cover shrink-0">`
+                ? `<img loading="lazy" decoding="async" src="${photo}" class="w-5 h-5 rounded-full object-cover shrink-0">`
                 : `<div class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[9px] font-bold shrink-0">${escapeHtml((name || '?').charAt(0))}</div>`;
             const sizeCls = grow ? 'hsq-l flex-1 basis-0 min-h-[28px] max-h-[40px]' : 'hsq-r min-h-[28px] py-0.5';
             return `<div class="${sizeCls} flex items-center gap-1.5 bg-slate-900/60 border border-slate-700/50 rounded-md px-1.5">
@@ -5223,7 +5115,7 @@ function handleFileUpload(event, type) {
             const roundAbbr = (m.round && typeof getRoundAbbr === 'function') ? getRoundAbbr(m.round) : '';
             const tip = [m.tournament, m.round].filter(Boolean).join(' · ');
             const tHtml = tLogo
-                ? `<img src="${tLogo}" alt="" class="w-4 h-4 object-contain shrink-0" title="${escapeHtml(tip)}">`
+                ? `<img loading="lazy" decoding="async" src="${tLogo}" alt="" class="w-4 h-4 object-contain shrink-0" title="${escapeHtml(tip)}">`
                 : `<span class="text-[8px] font-black text-slate-300 bg-slate-800 border border-slate-700 rounded px-1 shrink-0" title="${escapeHtml(tip)}">${escapeHtml(tAbbr || '-')}</span>`;
             const rHtml = `<span class="w-4 shrink-0 text-center text-[8px] font-bold text-amber-300 whitespace-nowrap">${roundAbbr ? escapeHtml(roundAbbr) : ''}</span>`;
             // Gol satırında asisti, asist satırında golü atanı ikinci satırda göster
@@ -5235,7 +5127,7 @@ function handleFileUpload(event, type) {
                 <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] min-w-0">
                     <span class="w-7 shrink-0 text-right font-mono text-slate-300">${ev.min ? escapeHtml(String(ev.min)) + "'" : '-'}</span>
                     ${tHtml}${rHtml}
-                    <img src="${getTeamLogoByName(opp)}" alt="" class="w-4 h-4 object-contain shrink-0">
+                    <img loading="lazy" decoding="async" src="${getTeamLogoByName(opp)}" alt="" class="w-4 h-4 object-contain shrink-0">
                     <span class="flex-1 min-w-0 truncate text-left text-slate-300" title="${escapeHtml(opp)}">${escapeHtml(opp || '-')}</span>
                     <span class="font-black shrink-0 ${resCls}">${hasScore ? escapeHtml(String(ours)) + '-' + escapeHtml(String(theirs)) : '-'}</span>
                 </div>
@@ -5270,7 +5162,7 @@ function handleFileUpload(event, type) {
         function homeTourHeadCell3(t) {
             const logo = (typeof getCompetitionLogo === 'function') ? getCompetitionLogo(t) : '';
             const inner = logo
-                ? `<img src="${logo}" alt="" class="w-5 h-5 xl:w-3.5 xl:h-3.5 object-contain">`
+                ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="w-5 h-5 xl:w-3.5 xl:h-3.5 object-contain">`
                 : `<span class="text-[9px] sm:text-[10px] xl:text-[7px] font-black text-slate-300 bg-slate-800 border border-slate-700 rounded px-1 xl:px-0.5 leading-[14px] xl:leading-[11px] whitespace-nowrap">${escapeHtml(homeTourInitials(t))}</span>`;
             return `<span class="flex-1 xl:flex-none xl:w-[15px] xl:shrink xl:min-w-[11px] xl:border-l xl:border-slate-700/25 min-w-0 flex items-center justify-center overflow-hidden" title="${escapeHtml(t || '-')}">${inner}</span>`;
         }
@@ -5329,7 +5221,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
 
             const legendHtml = tours.length ? `<div class="flex items-center gap-1.5 flex-wrap justify-end min-w-0">${tours.map(t => {
                 const logo = (typeof getCompetitionLogo === 'function') ? getCompetitionLogo(t) : '';
-                const mark = logo ? `<img src="${logo}" alt="" class="w-3.5 h-3.5 object-contain">` : `<span class="text-[8px] font-black text-slate-400">${escapeHtml(homeTourInitials(t))}</span>`;
+                const mark = logo ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="w-3.5 h-3.5 object-contain">` : `<span class="text-[8px] font-black text-slate-400">${escapeHtml(homeTourInitials(t))}</span>`;
                 return `<span class="inline-flex items-center justify-center px-1 py-0.5 rounded-md" style="background:color-mix(in srgb, ${tColor[t]} 10%, transparent);box-shadow:inset 0 0 0 1px ${tColor[t]}" title="${escapeHtml(t || '-')}">${mark}</span>`;
             }).join('')}</div>` : '';
 
@@ -5342,7 +5234,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             </div>`;
 
             const photoOf = (p, size, radius) => p.photoUrl
-                ? `<img src="${p.photoUrl}" class="${size} ${radius} object-cover shrink-0">`
+                ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="${size} ${radius} object-cover shrink-0">`
                 : `<div class="${size} ${radius} bg-slate-700 flex items-center justify-center font-bold text-slate-300 shrink-0">${escapeHtml((p.name || '?').charAt(0))}</div>`;
 
             const detailOf = (p, info) => {
@@ -5440,7 +5332,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                 const hasOvr = cur && cur.ovr !== null && cur.ovr !== undefined && cur.ovr !== '';
                 const pc = homeXiPosColor(node.pos);
                 const photoHtml = photo
-                    ? `<img src="${photo}" alt="" class="xi-img">`
+                    ? `<img loading="lazy" decoding="async" src="${photo}" alt="" class="xi-img">`
                     : `<div class="xi-ph">${escapeHtml((node.name || '?').charAt(0).toUpperCase())}</div>`;
                 // Dikey sahadaki (x, y) -> yatay saha: kaleci solda, hücum sağa doğru
                 const left = Math.min(94, Math.max(6, 100 - (parseFloat(node.y) || 0)));
@@ -5720,7 +5612,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                 const side = (n, logo, win, right) => {
                     if (!n) return `<span class="hlt-tm${right ? ' r' : ''}"><i class="hlt-q">?</i></span>`;
                     const lg = logo || getTeamLogoByName(n);
-                    const img = lg ? `<img src="${esc(lg)}" alt="" onerror="this.style.visibility='hidden'">` : '';
+                    const img = lg ? `<img loading="lazy" decoding="async" src="${esc(lg)}" alt="" onerror="this.style.visibility='hidden'">` : '';
                     const nm = `<span class="hlt-n${homeIsUs(n, our) ? ' us' : ''}${win ? ' win' : ''}" title="${esc(n)}">${esc(n)}</span>`;
                     return `<span class="hlt-tm${right ? ' r' : ''}">${right ? img + nm : nm + img}</span>`;
                 };
@@ -5736,7 +5628,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             return `${name}<div class="hlt-sw">${tours.map(t => {
                 const lg = tourLogoOf(t.type), e = tourFind(t.type), c = (e && e.c) || '#64748b';
                 const on = sel && sel.id === t.id;
-                return `<button type="button" class="hlt-lg${on ? ' on' : ''}" style="--c:${escapeHtml(c)}" title="${escapeHtml(t.type)}" aria-label="${escapeHtml(t.type)}" onclick="event.stopPropagation(); setHomeLeagueTour('${escapeHtml(t.id)}')">${lg ? `<img src="${escapeHtml(lg)}" alt="" onerror="this.replaceWith(document.createTextNode('${escapeHtml(((e && e.s) || t.type || '?').slice(0, 3)).replace(/'/g, '')}'))">` : escapeHtml(((e && e.s) || t.type || '?').slice(0, 3))}</button>`;
+                return `<button type="button" class="hlt-lg${on ? ' on' : ''}" style="--c:${escapeHtml(c)}" title="${escapeHtml(t.type)}" aria-label="${escapeHtml(t.type)}" onclick="event.stopPropagation(); setHomeLeagueTour('${escapeHtml(t.id)}')">${lg ? `<img loading="lazy" decoding="async" src="${escapeHtml(lg)}" alt="" onerror="this.replaceWith(document.createTextNode('${escapeHtml(((e && e.s) || t.type || '?').slice(0, 3)).replace(/'/g, '')}'))">` : escapeHtml(((e && e.s) || t.type || '?').slice(0, 3))}</button>`;
             }).join('')}</div>`;
         }
 
@@ -5766,7 +5658,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                     <td class="${c} ucl-rk w-7 text-center ${rankCls} first:rounded-l">${num(row.rank)}</td>
                     <td class="${c} w-[1%] pl-1 pr-2 sm:pr-3 whitespace-nowrap">
                         <div class="flex items-center gap-1.5 max-w-[8.25rem] sm:max-w-[10rem]">
-                            <img src="${logo}" alt="" class="w-5 h-5 object-contain shrink-0">
+                            <img loading="lazy" decoding="async" src="${logo}" alt="" class="w-5 h-5 object-contain shrink-0">
                             <span class="truncate min-w-0 ${nameCls}" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</span>
                         </div>
                     </td>
@@ -5912,13 +5804,13 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                 if (!x) return `<div class="hss-m"><div class="hss-lab">${lab}</div><div class="hss-none">—</div></div>`;
                 const lg = getTeamLogoByName(x.opp), tl = x.m.tournament ? tourLogoOf(x.m.tournament) : '';
                 return `<div class="hss-m"><div class="hss-lab">${lab}</div>
-                    <div class="hss-mr"><span class="hss-sc ${cls}">${x.gf}-${x.ga}</span>${lg ? `<img src="${esc(lg)}" alt="" class="hss-lg" onerror="this.style.display='none'">` : ''}<span class="hss-on" title="${esc(x.opp)}">${esc(x.opp)}</span></div>
-                    <div class="hss-ms">${tl ? `<img src="${esc(tl)}" alt="" onerror="this.style.display='none'">` : ''}<span>${esc(x.m.tournament || '')}</span><b>${x.h ? L('İç', 'H') : L('Dış', 'A')}</b></div></div>`;
+                    <div class="hss-mr"><span class="hss-sc ${cls}">${x.gf}-${x.ga}</span>${lg ? `<img loading="lazy" decoding="async" src="${esc(lg)}" alt="" class="hss-lg" onerror="this.style.display='none'">` : ''}<span class="hss-on" title="${esc(x.opp)}">${esc(x.opp)}</span></div>
+                    <div class="hss-ms">${tl ? `<img loading="lazy" decoding="async" src="${esc(tl)}" alt="" onerror="this.style.display='none'">` : ''}<span>${esc(x.m.tournament || '')}</span><b>${x.h ? L('İç', 'H') : L('Dış', 'A')}</b></div></div>`;
             };
             const s = D.s, gd = D.gf - D.gaT;
             const form = D.form.map(x => `<span class="hss-p ${x.r}">${LT[x.r]}</span>`).join('') || '<span class="hss-none">—</span>';
             const f = D.fav;
-            const favHtml = f ? `<div class="hss-fav">${f.photo ? `<img src="${esc(f.photo)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="hss-ph"><i class="fa-solid fa-user"></i></span>'}
+            const favHtml = f ? `<div class="hss-fav">${f.photo ? `<img loading="lazy" decoding="async" src="${esc(f.photo)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="hss-ph"><i class="fa-solid fa-user"></i></span>'}
                     <div class="hss-ft"><div class="hss-fn" title="${esc(f.name)}">${esc(f.name)}</div><div class="hss-fs">${f.pos ? `<span class="hss-pos">${esc(f.pos)}</span>` : ''}<b>${f.g}</b> ${L('gol', 'G')} · <b>${f.a}</b> ${L('asist', 'A')}</div></div></div>` : '<div class="hss-none">—</div>';
             const SL = en ? { GK: 'GK', DEF: 'DEF', MID: 'MID', ATT: 'ATT' } : { GK: 'KL', DEF: 'DEF', MID: 'OS', ATT: 'HÜC' };
             const oc = (o) => (o !== null && typeof mbOvrColor === 'function') ? mbOvrColor(o) : '#64748b';
@@ -5984,7 +5876,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const list = (D.sq || []).filter(p => p && p.name).map(p => ({ p, s: gaOf(p.name) }))
                 .sort((a, b) => (b.s.g + b.s.a) - (a.s.g + a.s.a) || b.s.g - a.s.g || a.p.name.localeCompare(b.p.name));
             const cur = (D.sq || []).find(p => p && p.favorite);
-            const ph = (p) => (p.photoUrl || p.photo) ? `<img class="hss-pph" src="${esc(p.photoUrl || p.photo)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="hss-pph"></span>';
+            const ph = (p) => (p.photoUrl || p.photo) ? `<img loading="lazy" decoding="async" class="hss-pph" src="${esc(p.photoUrl || p.photo)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="hss-pph"></span>';
             const item = (id, img, name, sub, on) => `<button type="button" class="hss-pi${on ? ' on' : ''}" data-id="${esc(id)}">${img}<span class="hss-pn">${name}</span><span class="hss-pg">${sub}</span></button>`;
             pop = document.createElement('div');
             pop.id = 'hss-pop'; pop.className = 'hss-pop';
@@ -6054,7 +5946,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
             const cards = tours.map(tour => {
                 const logo = (typeof getCompetitionLogo === 'function') ? getCompetitionLogo(tour.type) : '';
                 const logoHtml = logo
-                    ? `<img src="${logo}" alt="" class="w-7 h-7 object-contain shrink-0">`
+                    ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="w-7 h-7 object-contain shrink-0">`
                     : `<div class="w-7 h-7 rounded bg-slate-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-trophy text-yellow-500 text-xs"></i></div>`;
 
                 const chips = [];
@@ -6082,7 +5974,7 @@ tours.forEach(t => { tColor[t] = palette[allT.indexOf(t) % palette.length]; });
                     if (homeSameTeam(champ.name, our)) {
                         champHtml = `<span class="shrink-0 flex items-center gap-1 bg-slate-900 px-2 py-0.5 rounded-full border border-yellow-500/50 shadow-[0_0_10px_rgba(234,179,8,0.4)] text-[10px] font-black text-yellow-300"><i class="fa-solid fa-trophy"></i><span>Şampiyon</span></span>`;
                     } else {
-                        champHtml = `<span class="shrink-0 flex items-center gap-1" title="${escapeHtml(champ.name)}"><i class="fa-solid fa-trophy text-yellow-500 text-[10px]"></i><img src="${champ.logo}" alt="" class="w-5 h-5 object-contain"></span>`;
+                        champHtml = `<span class="shrink-0 flex items-center gap-1" title="${escapeHtml(champ.name)}"><i class="fa-solid fa-trophy text-yellow-500 text-[10px]"></i><img loading="lazy" decoding="async" src="${champ.logo}" alt="" class="w-5 h-5 object-contain"></span>`;
                     }
                 }
 
@@ -6350,7 +6242,7 @@ function trophyIsMine(cell) {
 
 function trophyCupHtml(t, idx, won, h) {
     if (t.cupUrl) {
-        return `<img src="${escapeHtml(t.cupUrl)}" alt="${escapeHtml(t.name)}" style="height:${h}px;max-width:${Math.round(h * 1.3)}px;object-fit:contain;${won ? 'filter:drop-shadow(0 8px 12px rgba(245,158,11,.4))' : 'filter:grayscale(1);opacity:.3'}">`;
+        return `<img loading="lazy" decoding="async" src="${escapeHtml(t.cupUrl)}" alt="${escapeHtml(t.name)}" style="height:${h}px;max-width:${Math.round(h * 1.3)}px;object-fit:contain;${won ? 'filter:drop-shadow(0 8px 12px rgba(245,158,11,.4))' : 'filter:grayscale(1);opacity:.3'}">`;
     }
     const g = won ? ['#fde68a', '#f59e0b', '#b45309', '#d97706', '#92400e'] : ['#64748b', '#475569', '#334155', '#334155', '#1e293b'];
     const col = escapeHtml(t.colorHex || '#475569');
@@ -6419,7 +6311,7 @@ function renderTrophyCabinet() {
                 ${l.length ? `<span class="tc-pill">${l.length} kupa</span>` : '<span class="text-xs text-slate-500">Kupa yok</span>'}
                 ${l.length >= 3 ? '<span class="tc-star">★ SEZON ŞAMPİYONU</span>' : ''}
             </div>
-            ${l.length ? `<div class="flex flex-wrap gap-2">${l.map(t => `<div class="tc-tile" style="border-color:${esc(t.colorHex || '#475569')};background:linear-gradient(135deg,${esc(t.colorHex || '#475569')}55,rgba(11,19,36,.9))"><span class="tc-tlogo"><img src="${esc(t.logoUrl)}" alt=""></span><b>${esc(t.name)}</b></div>`).join('')}</div>` : ''}
+            ${l.length ? `<div class="flex flex-wrap gap-2">${l.map(t => `<div class="tc-tile" style="border-color:${esc(t.colorHex || '#475569')};background:linear-gradient(135deg,${esc(t.colorHex || '#475569')}55,rgba(11,19,36,.9))"><span class="tc-tlogo"><img loading="lazy" decoding="async" src="${esc(t.logoUrl)}" alt=""></span><b>${esc(t.name)}</b></div>`).join('')}</div>` : ''}
         </div>`;
     });
     const dist = wonT.length ? `
@@ -6515,7 +6407,7 @@ function renderTrophyCabinet() {
                     <th class="p-1.5 border-r border-b border-slate-700 w-24 min-w-[96px] max-w-[96px] h-24 bg-slate-900 group relative tr-lhead" style="--tc:${t.colorHex}22">
                         <div class="flex items-center justify-center h-full w-full mx-auto" title="${t.name}">
                             <div class="logo-spot flex items-center justify-center h-16 w-16 transition-transform group-hover:scale-105">
-                                <img src="${t.logoUrl}" alt="${t.name}" class="max-w-full max-h-full object-contain logo-out">
+                                <img loading="lazy" decoding="async" src="${t.logoUrl}" alt="${t.name}" class="max-w-full max-h-full object-contain logo-out">
                             </div>
                         </div>
                         <button onclick="openTournamentModal('${t.id}')" class="absolute top-1 right-1 opacity-0 group-hover:opacity-100 bg-slate-800 text-white rounded p-1.5 text-xs z-[45] transition-opacity hover:bg-blue-600" title="Turnuvayı Düzenle">
@@ -6552,12 +6444,12 @@ function renderTrophyCabinet() {
                         if (cellData.runnerUp && cellData.runnerUp.logoUrl) {
                             logosHtml += `
                                 <div class="absolute bottom-1 right-1 w-[24%] h-[24%] flex items-center justify-center z-[1] group-hover:z-[10] transition-all">
-                                    <img src="${cellData.runnerUp.logoUrl}" title="İkinci: ${cellData.runnerUp.name}" data-tm="${escapeHtml(cellData.runnerUp.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.runnerUp.name}" class="w-full h-full object-contain drop-shadow-md">
+                                    <img loading="lazy" decoding="async" src="${cellData.runnerUp.logoUrl}" title="İkinci: ${cellData.runnerUp.name}" data-tm="${escapeHtml(cellData.runnerUp.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.runnerUp.name}" class="w-full h-full object-contain drop-shadow-md">
                                 </div>
                             `;
                         }
                         if (cellData.champion && cellData.champion.logoUrl) {
-                            logosHtml += `<img src="${cellData.champion.logoUrl}" title="Şampiyon: ${cellData.champion.name}" data-tm="${escapeHtml(cellData.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.champion.name}" class="w-[85%] h-[85%] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105 z-[2] relative">`;
+                            logosHtml += `<img loading="lazy" decoding="async" src="${cellData.champion.logoUrl}" title="Şampiyon: ${cellData.champion.name}" data-tm="${escapeHtml(cellData.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.champion.name}" class="w-[85%] h-[85%] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105 z-[2] relative">`;
                         }
                         logosHtml += `</div>`;
                     }
@@ -6622,7 +6514,7 @@ function renderTrophyCabinet() {
                     <td class="p-2 py-4 sticky left-0 bg-slate-950 z-[30] border-r border-b border-slate-700 text-center shadow-[2px_0_5px_rgba(0,0,0,0.2)] w-24 min-w-[96px] align-middle relative group/tour">
                         <div class="flex items-center justify-center h-16 w-full mx-auto" title="${t.name}">
                             <div class="logo-spot flex items-center justify-center h-14 w-14 transition-transform group-hover/tour:scale-105 mx-auto">
-                                <img src="${t.logoUrl}" alt="${t.name}" class="max-w-full max-h-full object-contain logo-out">
+                                <img loading="lazy" decoding="async" src="${t.logoUrl}" alt="${t.name}" class="max-w-full max-h-full object-contain logo-out">
                             </div>
                         </div>
                         <button onclick="openTournamentModal('${t.id}')" class="absolute top-1 right-1 opacity-0 group-hover/srow:opacity-100 bg-slate-800 text-white rounded p-1 text-[10px] z-[45] transition-opacity hover:bg-blue-600" title="Turnuvayı Düzenle">
@@ -6649,12 +6541,12 @@ function renderTrophyCabinet() {
                         if (cellData.runnerUp && cellData.runnerUp.logoUrl) {
                             logosHtml += `
                                 <div class="absolute bottom-1 right-1 w-[24%] h-[24%] flex items-center justify-center z-[1] group-hover:z-[10] transition-all">
-                                    <img src="${cellData.runnerUp.logoUrl}" title="İkinci: ${cellData.runnerUp.name}" data-tm="${escapeHtml(cellData.runnerUp.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.runnerUp.name}" class="w-full h-full object-contain drop-shadow-md">
+                                    <img loading="lazy" decoding="async" src="${cellData.runnerUp.logoUrl}" title="İkinci: ${cellData.runnerUp.name}" data-tm="${escapeHtml(cellData.runnerUp.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.runnerUp.name}" class="w-full h-full object-contain drop-shadow-md">
                                 </div>
                             `;
                         }
                         if (cellData.champion && cellData.champion.logoUrl) {
-                            logosHtml += `<img src="${cellData.champion.logoUrl}" title="Şampiyon: ${cellData.champion.name}" data-tm="${escapeHtml(cellData.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.champion.name}" class="w-[85%] h-[85%] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105 z-[2] relative">`;
+                            logosHtml += `<img loading="lazy" decoding="async" src="${cellData.champion.logoUrl}" title="Şampiyon: ${cellData.champion.name}" data-tm="${escapeHtml(cellData.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()" alt="${cellData.champion.name}" class="w-[85%] h-[85%] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105 z-[2] relative">`;
                         }
                         logosHtml += `</div>`;
                     }
@@ -6710,12 +6602,12 @@ function renderTrophyCabinet() {
                 seasonsList.forEach(se => { h += `<th class="tm-sh">${se}</th>`; });
                 h += `<th class="tm-add"><button onclick="addNewSeason()"><i class="fa-solid fa-plus-circle"></i></button></th></tr></thead><tbody>`;
                 tournamentsList.forEach(t => {
-                    h += `<tr><td class="tm-tl" style="--tc:${t.colorHex}22" onclick="openTournamentModal('${t.id}')"><div class="tm-tile" title="${q(t.name)}">${t.logoUrl ? `<img src="${t.logoUrl}" alt="">` : ''}</div></td>`;
+                    h += `<tr><td class="tm-tl" style="--tc:${t.colorHex}22" onclick="openTournamentModal('${t.id}')"><div class="tm-tile" title="${q(t.name)}">${t.logoUrl ? `<img loading="lazy" decoding="async" src="${t.logoUrl}" alt="">` : ''}</div></td>`;
                     seasonsList.forEach(se => {
                         const c = cellOf(se, t);
                         let inner = '';
-                        if (c && c.champion && c.champion.logoUrl) inner += `<img class="tm-champ" src="${c.champion.logoUrl}" title="${q(c.champion.name)}" alt="" data-tm="${q(c.champion.name)}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">`;
-                        if (c && c.runnerUp && c.runnerUp.logoUrl) inner += `<img class="tm-ru" src="${c.runnerUp.logoUrl}" title="${q(c.runnerUp.name)}" alt="" data-tm="${q(c.runnerUp.name)}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">`;
+                        if (c && c.champion && c.champion.logoUrl) inner += `<img loading="lazy" decoding="async" class="tm-champ" src="${c.champion.logoUrl}" title="${q(c.champion.name)}" alt="" data-tm="${q(c.champion.name)}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">`;
+                        if (c && c.runnerUp && c.runnerUp.logoUrl) inner += `<img loading="lazy" decoding="async" class="tm-ru" src="${c.runnerUp.logoUrl}" title="${q(c.runnerUp.name)}" alt="" data-tm="${q(c.runnerUp.name)}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">`;
                         h += `<td class="tm-c" style="background:${t.colorHex}22;border-color:${t.colorHex}55" onclick="openTrophyModal('${se}','${t.id}','${q(t.name)}')"><div class="tm-cin">${inner}</div></td>`;
                     });
                     h += `<td class="tm-pad"></td></tr>`;
@@ -6730,10 +6622,10 @@ function renderTrophyCabinet() {
                     const c = cellOf(trophyMobSeason, t);
                     const has = c && c.champion && c.champion.logoUrl;
                     h += `<div class="tm-card" style="background:linear-gradient(160deg,${t.colorHex}aa,#0b1220);border-color:${t.colorHex}" onclick="openTrophyModal('${trophyMobSeason}','${t.id}','${q(t.name)}')">
-                        <div class="tm-top"><span class="tm-mini">${t.logoUrl ? `<img src="${t.logoUrl}" alt="">` : ''}</span><span class="tm-nm">${escapeHtml(t.name)}</span></div>
-                        ${has ? `<img class="tm-big" src="${c.champion.logoUrl}" alt="" data-tm="${q(c.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">` : `<div class="tm-empty">+</div>`}
+                        <div class="tm-top"><span class="tm-mini">${t.logoUrl ? `<img loading="lazy" decoding="async" src="${t.logoUrl}" alt="">` : ''}</span><span class="tm-nm">${escapeHtml(t.name)}</span></div>
+                        ${has ? `<img loading="lazy" decoding="async" class="tm-big" src="${c.champion.logoUrl}" alt="" data-tm="${q(c.champion.name || '')}" onclick="if (trOpenTeam(this.dataset.tm)) event.stopPropagation()">` : `<div class="tm-empty">+</div>`}
                         <div class="tm-who">${has ? escapeHtml(c.champion.name || '') : '—'}</div>
-                        ${c && c.runnerUp && c.runnerUp.logoUrl ? `<img class="tm-ru2" src="${c.runnerUp.logoUrl}" title="${q(c.runnerUp.name)}" alt="">` : ''}
+                        ${c && c.runnerUp && c.runnerUp.logoUrl ? `<img loading="lazy" decoding="async" class="tm-ru2" src="${c.runnerUp.logoUrl}" title="${q(c.runnerUp.name)}" alt="">` : ''}
                     </div>`;
                 });
                 h += `</div>`;
@@ -7033,7 +6925,7 @@ function renderTrophyCabinet() {
                             <tr>
                                 <th class="p-2 border-r border-b border-slate-700 sticky left-0 bg-slate-950 z-[60] min-w-[80px] w-20 align-middle shadow-[2px_0_5px_rgba(0,0,0,0.2)]">
                                     <div class="relative group cursor-pointer" onclick="openManagedTeamModal()">
-                                        <img src="${team.logoUrl}" alt="${escapeHtml(team.name)}" class="w-12 h-12 mx-auto object-contain drop-shadow-lg" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.name)}&background=random&color=fff'">
+                                        <img loading="lazy" decoding="async" src="${team.logoUrl}" alt="${escapeHtml(team.name)}" class="w-12 h-12 mx-auto object-contain drop-shadow-lg" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.name)}&background=random&color=fff'">
                                     </div>
                                 </th>`;
 
@@ -7075,7 +6967,7 @@ function renderTrophyCabinet() {
                 const flag = (opp.name && opp.country) ? getFlagIcon(opp.country) : '';
                 const logoBox = opp.name
                     ? `<div class="logo-spot relative h-10 w-10 mx-auto">
-                            <img src="${getTeamLogoByName(opp.name)}" title="${escapeHtml(opp.name)}" class="w-full h-full object-contain logo-out">
+                            <img loading="lazy" decoding="async" src="${getTeamLogoByName(opp.name)}" title="${escapeHtml(opp.name)}" class="w-full h-full object-contain logo-out">
                             ${flag ? `<span class="absolute -bottom-1 -right-1 scale-[0.6] origin-bottom-right drop-shadow">${flag}</span>` : ''}
                        </div>`
                     : `<div class="h-10 w-10 mx-auto rounded border border-dashed border-slate-600 flex items-center justify-center text-slate-500"><i class="fa-solid fa-plus text-xs"></i></div>`;
@@ -7258,7 +7150,7 @@ function renderTrophyCabinet() {
                                 <!-- Sol Sabit Logo Hücresi -->
                                 <th rowspan="3" class="p-2 border-r border-b border-slate-700 sticky left-0 bg-slate-950 z-[60] min-w-[96px] w-24 align-middle shadow-[2px_0_5px_rgba(0,0,0,0.2)]">
                                     <div class="relative group cursor-pointer" onclick="openManagedTeamModal()">
-                                        <img src="${team.logoUrl}" alt="${team.name}" class="w-16 h-16 mx-auto object-contain drop-shadow-lg" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.name)}&background=random&color=fff'">
+                                        <img loading="lazy" decoding="async" src="${team.logoUrl}" alt="${team.name}" class="w-16 h-16 mx-auto object-contain drop-shadow-lg" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(team.name)}&background=random&color=fff'">
                                         <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 rounded transition-opacity"><i class="fa-solid fa-pen text-white"></i></div>
                                     </div>
                                 </th>
@@ -7325,7 +7217,7 @@ function renderTrophyCabinet() {
                 return `
                     <th class="p-1 border-r border-b border-slate-700 min-w-[46px] w-[46px] max-w-[46px] relative group cursor-pointer hover:bg-slate-800 transition-colors align-top" style="background-color: ${grpColor}40" onclick="handleOpponentClick('${groupType}', ${groupIndex}, ${index})">
                         <div class="h-9 w-9 mx-auto hover:scale-110 transition-transform">
-                            <img src="${getTeamLogoByName(opp.name)}" title="${opp.name}" class="w-full h-full object-contain">
+                            <img loading="lazy" decoding="async" src="${getTeamLogoByName(opp.name)}" title="${opp.name}" class="w-full h-full object-contain">
                         </div>
                         <div class="text-[10px] font-bold mt-1 text-center ${winRateColor}" title="G / B / M">${winRateStr}</div>
                     </th>`;
@@ -7353,7 +7245,7 @@ function renderTrophyCabinet() {
                     let hasData = cellData.some(m => m && (m.result || m.fixtureId)); 
                     
                     if (!hasData) {
-                        return `<td class="p-1 border-r border-b border-slate-700 align-top cursor-pointer hover:bg-slate-700 transition-colors min-w-[46px] w-[46px] max-w-[46px]" style="background-color: ${grpColor}15" onclick="openMatchEditor('${season}', '${opp.id}', '${opp.name}')"></td>`;
+                        return `<td class="p-1 border-r border-b border-slate-700 align-top cursor-pointer hover:bg-slate-700 transition-colors min-w-[46px] w-[46px] max-w-[46px]" style="background-color: ${grpColor}15" onclick="openMatchEditor('${season}', '${opp.id}', '${jsq(opp.name)}')"></td>`;
                     }
 
                     grpColor = matchNetTint(cellData, grpColor);
@@ -7370,7 +7262,7 @@ function renderTrophyCabinet() {
                                 </div>`;
                     }).join('');
 
-                    return `<td class="p-1 border-r border-b border-slate-700 align-top cursor-pointer hover:bg-slate-700 transition-colors min-w-[46px] w-[46px] max-w-[46px]" style="background-color: ${grpColor}15" onclick="openMatchEditor('${season}', '${opp.id}', '${opp.name}')">
+                    return `<td class="p-1 border-r border-b border-slate-700 align-top cursor-pointer hover:bg-slate-700 transition-colors min-w-[46px] w-[46px] max-w-[46px]" style="background-color: ${grpColor}15" onclick="openMatchEditor('${season}', '${opp.id}', '${jsq(opp.name)}')">
                                 <div class="flex flex-col items-center justify-start gap-1 w-full mx-auto rounded">${boxesHtml}</div>
                             </td>`;
                 };
@@ -7836,7 +7728,7 @@ function renderTrophyCabinet() {
                 return '';
             };
             const league = leagueOf(opp.name), ourLeague = ourName ? leagueOf(ourName) : '';
-            const crest = (u) => u ? `<img src="${esc(u)}" alt="" onerror="this.style.visibility='hidden'">` : '';
+            const crest = (u) => u ? `<img loading="lazy" decoding="async" src="${esc(u)}" alt="" onerror="this.style.visibility='hidden'">` : '';
             const locTxt = (loc) => loc === 'A' ? 'Deplasman' : loc === 'N' ? 'Tarafsız' : 'İç Saha';
             const pct = (x) => n ? (x / n * 100).toFixed(2) : 0;
 
@@ -7845,7 +7737,7 @@ function renderTrophyCabinet() {
             const rows = recent.map(x => {
                 const lg = x.m.tournament ? tourLogoOf(x.m.tournament) : '';
                 const score = (x.ts !== null && x.os !== null) ? `${x.ts}-${x.os}` : LT[x.r];
-                return `<div class="h2h-mr"><span class="h2h-tl">${lg ? `<img src="${esc(lg)}" alt="" onerror="this.style.visibility='hidden'">` : ''}</span><span class="h2h-se">${esc(x.s)}</span><span class="h2h-tn"><span>${esc(x.m.tournament || '-')}</span> · <b>${locTxt(x.m.location)}</b></span><span class="h2h-sc ${x.r}">${esc(score)}</span></div>`;
+                return `<div class="h2h-mr"><span class="h2h-tl">${lg ? `<img loading="lazy" decoding="async" src="${esc(lg)}" alt="" onerror="this.style.visibility='hidden'">` : ''}</span><span class="h2h-se">${esc(x.s)}</span><span class="h2h-tn"><span>${esc(x.m.tournament || '-')}</span> · <b>${locTxt(x.m.location)}</b></span><span class="h2h-sc ${x.r}">${esc(score)}</span></div>`;
             }).join('');
             const form = recent.slice(0, 5).map(x => `<span class="h2h-p ${x.r}">${LT[x.r]}</span>`).join('');
 
@@ -8202,7 +8094,7 @@ function renderTrophyCabinet() {
         }
         function mmCrest(url, name) {
             const ini = escapeHtml(String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
-            if (url && !String(url).includes('ui-avatars.com')) return `<span class="mm-crest"><img src="${escapeHtml(url)}" alt="" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><b style="display:none">${ini}</b></span>`;
+            if (url && !String(url).includes('ui-avatars.com')) return `<span class="mm-crest"><img loading="lazy" decoding="async" src="${escapeHtml(url)}" alt="" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><b style="display:none">${ini}</b></span>`;
             return `<span class="mm-crest"><b>${ini}</b></span>`;
         }
         function mmOppLogo(opp, name) {
@@ -8214,7 +8106,7 @@ function renderTrophyCabinet() {
         function mmTourLogo(name) {
             const u = tourLogoOf(name), e = tourFind(name);
             const ab = `<b style="${u ? 'display:none' : ''}">${escapeHtml(e ? e.s : '')}</b>`;
-            return `<span class="mm-tl">${u ? `<img src="${escapeHtml(u)}" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'">` : ''}${ab}</span>`;
+            return `<span class="mm-tl">${u ? `<img loading="lazy" decoding="async" src="${escapeHtml(u)}" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'">` : ''}${ab}</span>`;
         }
         function mmSelect(i) { matchViewIdx = i; renderMatchViewUI(); }
         function mmSyncFooter() {
@@ -8948,7 +8840,7 @@ function renderTrophyCabinet() {
                 
                 let contentHtml = '';
                 if (logo) {
-                    contentHtml = `<img src="${logo}" title="${escapeHtml(text || '')}" class="h-3 w-auto object-contain bg-white/20 rounded-[2px] px-0.5" style="max-width:24px;">`;
+                    contentHtml = `<img loading="lazy" decoding="async" src="${logo}" title="${escapeHtml(text || '')}" class="h-3 w-auto object-contain bg-white/20 rounded-[2px] px-0.5" style="max-width:24px;">`;
                 } else if (text) {
                     contentHtml = `<span>${text}</span>`;
                 }
@@ -9146,7 +9038,7 @@ function renderTrophyCabinet() {
                         groupPlayers.forEach(p => {
                             if (squadFlatSort) { const gg = groups.find(x => x.id === getGroupForPos(p.pos)); group.strip = gg ? gg.strip : 'bg-transparent'; }
                             const safeName = escapeHtml(p.name); // XSS Koruması
-                            let photoHtml = p.photoUrl ? `<img src="${p.photoUrl}" class="w-6 h-6 rounded-full inline-block mr-1.5 object-cover bg-slate-800">` : `<div class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-slate-700 text-xs font-bold mr-1.5">${safeName.charAt(0)}</div>`;
+                            let photoHtml = p.photoUrl ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="w-6 h-6 rounded-full inline-block mr-1.5 object-cover bg-slate-800">` : `<div class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-slate-700 text-xs font-bold mr-1.5">${safeName.charAt(0)}</div>`;
                             let flagHtml = p.countryCode ? `<img src="https://flagcdn.com/24x18/${p.countryCode.toLowerCase()}.png" alt="${p.countryCode}" title="${p.countryCode.toUpperCase()}" class="w-5 h-auto mx-auto shadow-sm">` : '-';
 
                             let rowBgClass = `bg-row-${getMacroGroupForPos(p.pos)}` + gtSqTrendCls(p);
@@ -9200,7 +9092,7 @@ function renderTrophyCabinet() {
                                     content = `<span class="text-[10px] font-bold text-emerald-300">${latestPot || '-'}</span>`;
                                 }
                                 else if(c.id === 'teamName') {
-                                    content = p.teamLogo ? `<img src="${p.teamLogo}" title="${escapeHtml(p.teamName||'')}" class="w-7 h-7 object-contain mx-auto rounded bg-slate-200/10 p-0.5">` : `<span class="text-[9px] text-slate-500">-</span>`;
+                                    content = p.teamLogo ? `<img loading="lazy" decoding="async" src="${p.teamLogo}" title="${escapeHtml(p.teamName||'')}" class="w-7 h-7 object-contain mx-auto rounded bg-slate-200/10 p-0.5">` : `<span class="text-[9px] text-slate-500">-</span>`;
                                 }
                                 else if(c.id === 'caps') {
                                     let v = parseInt(p.caps) || 0;
@@ -9486,7 +9378,7 @@ function pbRender() {
         const chg = (f) => String(d[f]).trim() !== String(o[f]).trim() ? 'pb-chg' : '';
         const posList = PB_POS.includes(d.pos) || !d.pos ? PB_POS : PB_POS.concat([d.pos]);
         const roleList = roles.includes(d.role) || !d.role ? roles : roles.concat([d.role]);
-        const photo = d.photo ? `<img src="${esc(d.photo)}" alt="" class="pb-ph" onerror="this.style.visibility='hidden'">` : `<span class="pb-ph pb-ph0">${esc((d.name || '?').charAt(0).toUpperCase())}</span>`;
+        const photo = d.photo ? `<img loading="lazy" decoding="async" src="${esc(d.photo)}" alt="" class="pb-ph" onerror="this.style.visibility='hidden'">` : `<span class="pb-ph pb-ph0">${esc((d.name || '?').charAt(0).toUpperCase())}</span>`;
         return `<tr data-pb-name="${esc(d.name.toLowerCase())}" class="${p.isArchived ? 'pb-arch' : ''}">
             <td class="pb-id"><div class="flex items-center gap-2">${photo}<input class="pb-in ${chg('name')}" data-col="name" value="${esc(d.name)}" oninput="pbSet('${p.id}','name',this)" onkeydown="pbKey(event,this)" style="min-width:150px"></div></td>
             <td><select class="pb-in ${chg('pos')}" data-col="pos" onchange="pbSet('${p.id}','pos',this)" onkeydown="pbKey(event,this)">${posList.map(x => `<option ${x === d.pos ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
@@ -9774,7 +9666,7 @@ async function sfApply(urlId) {
     if (urlEl.value !== raw) return;
     if (!url) { if (box) box.innerHTML = `<div class="text-xs text-yellow-500 w-full text-center py-3">${T('Bu kimlikle EA FC yüzü bulunamadı (' + id + ').', 'No EA FC face for ID ' + id + '.')}</div>`; return; }
     const nm = (document.getElementById(f[0]) || {}).value || '';
-    if (box) box.innerHTML = `<button type="button" class="ps-card ps-ea on" data-url="${escapeHtml(url)}" onclick="psPick('${urlId}','${f[1]}',this)"><span class="ps-img"><img src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer"></span><span class="ps-src">EA FC</span><span class="ps-lb">${escapeHtml(nm)} · #${id}</span></button>`;
+    if (box) box.innerHTML = `<button type="button" class="ps-card ps-ea on" data-url="${escapeHtml(url)}" onclick="psPick('${urlId}','${f[1]}',this)"><span class="ps-img"><img loading="lazy" decoding="async" src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer"></span><span class="ps-src">EA FC</span><span class="ps-lb">${escapeHtml(nm)} · #${id}</span></button>`;
     urlEl.dataset.sfDone = url;
     psPick(urlId, f[1], box ? box.querySelector('.ps-card') : { dataset: { url } });
 }
@@ -10927,7 +10819,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                         }
                         const ovrVal = sData[`${cellKey}o`] || '';
                         const photoHtml = p.photoUrl
-                            ? `<img src="${p.photoUrl}" class="w-8 h-8 rounded-full object-cover bg-slate-800 shrink-0">`
+                            ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="w-8 h-8 rounded-full object-cover bg-slate-800 shrink-0">`
                             : `<div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0">${escapeHtml((p.name || '?').charAt(0))}</div>`;
 
                         return `
@@ -11062,12 +10954,18 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
         function pyrSeasons() { return seasonsList.filter(s => pyramidData[s] && PYR_LG.some(l => (pyramidData[s][l.k] || []).length)); }
         function pyrFull(s) { return !!pyramidData[s] && PYR_LG.every(l => (pyramidData[s][l.k] || []).length); }
 
+        // Sezon sonu puanı: pyramidData[sezon]._pts = { PL: { 'takım adı (küçük harf)': 85, ... }, ... }
+        function pyrPts(s, lk, name) {
+            const o = pyramidData[s] && pyramidData[s]._pts && pyramidData[s]._pts[lk];
+            const v = o ? o[pyrKey(name)] : null;
+            return (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+        }
         function pyrModel() {
             const S = pyrSeasons(), map = {};
             S.forEach((s, i) => PYR_LG.forEach((l, lv) => (pyramidData[s][l.k] || []).forEach((n, r) => {
                 const k = pyrKey(n); if (!k) return;
-                if (!map[k]) map[k] = { k, name: pyrName(n), pos: new Array(S.length).fill(null) };
-                if (!map[k].pos[i]) map[k].pos[i] = [lv, r];
+                if (!map[k]) map[k] = { k, name: pyrName(n), pos: new Array(S.length).fill(null), pts: new Array(S.length).fill(null) };
+                if (!map[k].pos[i]) { map[k].pos[i] = [lv, r]; map[k].pts[i] = pyrPts(s, l.k, n); }
                 map[k].name = pyrName(n);
             })));
             const full = S.map(pyrFull);
@@ -11094,9 +10992,9 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
 
         function lhSegHtml() {
             const b = (v, ic, t) => `<button onclick="setLhView('${v}')" class="lh-seg-btn ${lhView === v ? 'on bg-emerald-600 text-white' : ''}" title="${t}" aria-label="${t}"><i class="fa-solid ${ic}"></i><span>${t}</span></button>`;
-            return `<div class="lh-seg">${b('flow', 'fa-water', 'Lig Akışı')}${b('journey', 'fa-route', 'Yolculuklar')}${b('table', 'fa-table-list', 'Puan Tablosu')}</div>`;
+            return `<div class="lh-seg">${b('flow', 'fa-water', 'Lig Akışı')}${b('journey', 'fa-route', 'Yolculuklar')}</div>`;
         }
-        function setLhView(v) { lhView = v; renderLeagueHistory(); }
+        function setLhView(v) { lhView = (v === 'journey') ? 'journey' : 'flow'; renderLeagueHistory(); }
 
         function renderPyramidPanel() {
             if (lhCompact === null) lhCompact = window.innerWidth < 768;
@@ -11146,8 +11044,8 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             const gap = 14, top = []; let y = 28;
             rows.forEach((r, lv) => { top[lv] = y; y += r * rowH + gap; });
             const H = y + 6;
-            const left = 30 + (compact ? (mob ? 86 : 132) : 10), right = compact ? (mob ? 118 : 170) : (mob ? 104 : 128);
-            const minCol = compact ? (mob ? 84 : 120) : (mob ? 62 : 100);
+            const left = 30 + (compact ? (mob ? 86 : 132) : (mob ? 92 : 150)), right = compact ? (mob ? 118 : 170) : (mob ? 126 : 160);
+            const minCol = compact ? (mob ? 84 : 120) : (mob ? 118 : 170);
             const W = Math.max(box.clientWidth, left + right + Math.max(n - 1, 1) * minCol);
             const cw = n > 1 ? (W - left - right) / (n - 1) : 0;
             const x0 = n > 1 ? left : (left + W - right) / 2;
@@ -11184,14 +11082,25 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                 S.forEach((s, i) => {
                     const p = P(t, i); if (!p) return;
                     dots += `<circle cx="${p[0]}" cy="${p[1]}" r="${t.me ? 5.5 : compact ? (mob ? 5 : 6) : (mob ? 2.6 : 3.2)}" fill="${t.me ? '#fbbf24' : col}" class="pyr-dot${t.me ? ' me' : ''}"/>`;
-                    if (i === n - 1) {
+                    if (!compact) {
+                        const fs = mob ? 7.5 : 8.5, ls = mob ? 8 : 9, pt = t.pts[i] != null ? `<tspan class="pyr-pt" dx="4">${t.pts[i]}</tspan>` : '';
+                        const lg = pyrLogo(t.name), cl = t.me ? ' me' : '';
+                        if (i === 0 && n > 1) {
+                            if (lg) dots += `<image href="${esc(lg)}" x="${p[0] - 7 - ls}" y="${p[1] - ls / 2}" width="${ls}" height="${ls}"/>`;
+                            dots += `<text class="pyr-tl l${cl}" x="${p[0] - 9 - (lg ? ls + 2 : 0)}" y="${p[1] + fs * .36}" text-anchor="end" font-size="${fs}">${esc(t.name)}${pt}</text>`;
+                        } else {
+                            if (lg) dots += `<image href="${esc(lg)}" x="${p[0] + 7}" y="${p[1] - ls / 2}" width="${ls}" height="${ls}"/>`;
+                            dots += `<text class="pyr-tl${cl}" x="${p[0] + 9 + (lg ? ls + 2 : 0)}" y="${p[1] + fs * .36}" font-size="${fs}">${t.pos[i][1] + 1}. ${esc(t.name)}${pt}</text>`;
+                        }
+                    }
+                    if (compact && i === n - 1) {
                         const fs = compact ? (mob ? 11 : 12) : (mob ? 7.5 : 8.5);
                         if (compact) { const lg = pyrLogo(t.name); if (lg) dots += `<image href="${esc(lg)}" x="${p[0] + 10}" y="${p[1] - 7}" width="14" height="14"/>`; }
-                        dots += `<text class="pyr-tl${t.me ? ' me' : ''}" x="${p[0] + (compact ? 28 : 9)}" y="${p[1] + fs * .36}" font-size="${fs}">${t.pos[i][1] + 1}. ${esc(t.name)}</text>`;
+                        dots += `<text class="pyr-tl${t.me ? ' me' : ''}" x="${p[0] + (compact ? 28 : 9)}" y="${p[1] + fs * .36}" font-size="${fs}">${t.pos[i][1] + 1}. ${esc(t.name)}${t.pts[i] != null ? `<tspan class="pyr-pt" dx="5">${t.pts[i]}</tspan>` : ''}</text>`;
                     }
-                    if (compact && i === 0) dots += `<text class="pyr-tl l${t.me ? ' me' : ''}" x="${p[0] - 11}" y="${p[1] + 4}" text-anchor="end" font-size="${mob ? 10.5 : 11.5}">${esc(t.name)}</text>`;
+                    if (compact && i === 0) dots += `<text class="pyr-tl l${t.me ? ' me' : ''}" x="${p[0] - 11}" y="${p[1] + 4}" text-anchor="end" font-size="${mob ? 10.5 : 11.5}">${esc(t.name)}${t.pts[i] != null ? `<tspan class="pyr-pt" dx="5">${t.pts[i]}</tspan>` : ''}</text>`;
                 });
-                const ttl = `<title>${esc(t.name)}</title>`;
+                const ttl = `<title>${esc(t.name)}${S.map((sn, i) => t.pts[i] != null && t.pos[i] ? `\n${sn}: ${t.pts[i]} p` : '').join('')}</title>`;
                 if (st) g1 += `<g class="pyr-t" data-k="${dk}">${st}</g>`;
                 if (mv) (t.me ? (g3 += `<g class="pyr-t" data-k="${dk}">${mv}</g>`) : (g2 += `<g class="pyr-t" data-k="${dk}">${mv}</g>`));
                 g3 += `<g class="pyr-t" data-k="${dk}">${ttl}${dots}</g>`;
@@ -11275,6 +11184,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             const src = pyramidData[season] || {};
             pyrEd = { season, lg: pyrEd ? pyrEd.lg : 0, dirty: false, paste: '', data: {} };
             PYR_LG.forEach(l => pyrEd.data[l.k] = Array.isArray(src[l.k]) ? src[l.k].slice() : []);
+            pyrEd.pts = {}; PYR_LG.forEach(l => pyrEd.pts[l.k] = Object.assign({}, (src._pts && src._pts[l.k]) || {}));
             let ov = document.getElementById('pyr-ed');
             if (!ov) {
                 ov = document.createElement('div'); ov.id = 'pyr-ed'; ov.className = 'pyr-ov';
@@ -11312,7 +11222,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             const rows = list.map((n, i) => {
                 const z = i < L.up ? ' zu' : (list.length >= L.dn + L.up && i >= list.length - L.dn ? ' zd' : '');
                 return `<div class="pyr-row${z}${pyrIsMe(n) ? ' me' : ''}${cnt[pyrKey(n)] > 1 ? ' dup' : ''}" draggable="true" data-i="${i}">
-                    <span class="no">${i + 1}</span><span class="grip">⋮⋮</span>${pyrCrest(n, 'pyr-cr s')}<b>${esc(pyrName(n))}</b>${pyrOrigin(n, lv)}
+                    <span class="no">${i + 1}</span><span class="grip">⋮⋮</span>${pyrCrest(n, 'pyr-cr s')}<b>${esc(pyrName(n))}</b>${pyrOrigin(n, lv)}<input class="pyr-pin" type="number" inputmode="numeric" min="0" max="200" placeholder="P" value="${esc(String((pyrEd.pts[L.k] || {})[pyrKey(n)] ?? ''))}" onchange="pyrEdPts('${L.k}', this.dataset.k, this.value)" data-k="${esc(pyrKey(n))}" title="Sezon sonu puanı" aria-label="Sezon sonu puanı" draggable="false" onmousedown="event.stopPropagation()">
                     <span class="act"><button onclick="pyrEdMove(${i},-1)" title="Yukarı taşı" aria-label="Yukarı taşı">▲</button><button onclick="pyrEdMove(${i},1)" title="Aşağı taşı" aria-label="Aşağı taşı">▼</button><button onclick="pyrEdDel(${i})" title="Kaldır" aria-label="Kaldır">✕</button></span></div>`;
             }).join('');
             ov.innerHTML = `<div class="pyr-modal" role="dialog" aria-modal="true">
@@ -11344,6 +11254,12 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             lst.addEventListener('drop', e => { const r = e.target.closest('.pyr-row'); if (!r || pyrDragFrom === null) return; e.preventDefault(); pyrEdMoveTo(pyrDragFrom, +r.dataset.i); pyrDragFrom = null; });
             lst.addEventListener('dragend', () => { pyrDragFrom = null; lst.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
         }
+        function pyrEdPts(lk, key, v) {
+            const o = pyrEd.pts[lk] = pyrEd.pts[lk] || {};
+            v = String(v).trim();
+            if (v === '' || isNaN(+v)) delete o[key]; else o[key] = Math.max(0, Math.round(+v));
+            pyrEd.dirty = true;
+        }
         function pyrCur() { return pyrEd.data[PYR_LG[pyrEd.lg].k]; }
         function pyrEdMoveTo(a, b) { const l = pyrCur(); if (a === b || a < 0 || b < 0 || a >= l.length || b >= l.length) return; l.splice(b, 0, l.splice(a, 1)[0]); pyrEd.dirty = true; pyrRenderEditor(); }
         function pyrEdMove(i, d) { pyrEdMoveTo(i, i + d); }
@@ -11365,14 +11281,18 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
             const ni = document.getElementById('pyr-addin'); if (ni) ni.focus();
         }
         function pyrEdPaste() {
-            const out = [];
+            const out = [], pm = {};
             String(pyrEd.paste || '').split(/\r?\n/).forEach(line => {
-                let s = line.replace(/\t+/g, ' ').replace(/^\s*\d+\s*[\.\)\-:]?\s*/, '').replace(/\s+[-+]?\d+(\s*(p|pts|puan))?\s*$/i, '').trim();
+                let s = line.replace(/\t+/g, ' ').replace(/^\s*\d+\s*[\.\)\-:]?\s*/, '');
+                const pm1 = s.match(/\s+(\d{1,3})(\s*(p|pts|puan))?\s*$/i);
+                s = s.replace(/\s+[-+]?\d+(\s*(p|pts|puan))?\s*$/i, '').trim();
                 if (!s) return; s = pyrDbName(s);
+                if (pm1) pm[pyrKey(s)] = +pm1[1];
                 if (!out.some(x => pyrKey(x) === pyrKey(s))) out.push(s);
             });
             if (!out.length) return;
-            pyrEd.data[PYR_LG[pyrEd.lg].k] = out; pyrEd.paste = ''; pyrEd.dirty = true; pyrRenderEditor();
+            const lk = PYR_LG[pyrEd.lg].k;
+            pyrEd.data[lk] = out; pyrEd.pts[lk] = Object.assign(pyrEd.pts[lk] || {}, pm); pyrEd.paste = ''; pyrEd.dirty = true; pyrRenderEditor();
         }
         function pyrEdCarry() {
             const ps = pyrPrevSeason(pyrEd.season), P = ps && pyramidData[ps];
@@ -11406,6 +11326,9 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
         function pyrEdSave() {
             const d = {}; let any = false;
             PYR_LG.forEach(l => { d[l.k] = pyrEd.data[l.k].map(pyrName).filter(Boolean); if (d[l.k].length) any = true; });
+            const pt = {};
+            PYR_LG.forEach(l => { const o = {}; d[l.k].forEach(n => { const k = pyrKey(n), v = (pyrEd.pts[l.k] || {})[k]; if (v !== undefined && v !== '' && !isNaN(+v)) o[k] = +v; }); if (Object.keys(o).length) pt[l.k] = o; });
+            if (Object.keys(pt).length) d._pts = pt;
             if (any) pyramidData[pyrEd.season] = d; else delete pyramidData[pyrEd.season];
             saveToLocalStorage();
             pyrCloseEditor(true);
@@ -11413,7 +11336,11 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
         }
 
         function renderLeagueHistory() {
-            if (lhView !== 'table') { renderPyramidPanel(); return; }
+            if (lhView !== 'flow' && lhView !== 'journey') lhView = 'flow';
+            renderPyramidPanel();
+        }
+        // (Eski "Puan Tablosu" görünümü kaldırıldı; aşağıdaki işlev artık çağrılmıyor)
+        function renderLeagueHistoryLegacyTable() {
             leagueHistoryData.forEach(t => {
                 t.total = 0;
                 seasonsList.forEach(s => {
@@ -11903,7 +11830,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                 } else {
                     tData.forEach(t => {
                         const _lp = (() => { const u = getPlayerPhotoByName(t.name) || t.photoUrl || ''; return /ui-avatars\.com/.test(u) ? '' : u; })(); if (_lp && _lp !== t.photoUrl) t.photoUrl = _lp;
-                        let photoHtml = _lp ? `<img src="${_lp}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain object-bottom shrink-0 -my-1" style="background:none;border:0;box-shadow:none" onerror="this.style.display='none'">` : `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-slate-700 font-bold text-base shadow-sm shrink-0">${t.name.charAt(0)}</div>`;
+                        let photoHtml = _lp ? `<img loading="lazy" decoding="async" src="${_lp}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain object-bottom shrink-0 -my-1" style="background:none;border:0;box-shadow:none" onerror="this.style.display='none'">` : `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-slate-700 font-bold text-base shadow-sm shrink-0">${t.name.charAt(0)}</div>`;
                         let feeText = (t.kind === 'loan' ? `<span class="trx-pill">${trxEn() ? 'Loan' : 'Kiralık'}</span>` : '') + (t.fee > 0 ? `€${t.fee.toLocaleString('tr-TR')}` : (t.kind === 'loan' ? '' : 'Bedelsiz'));
                         let feeColor = type === 'in' ? (t.fee > 0 ? 'text-red-400' : 'text-emerald-400') : (t.fee > 0 ? 'text-emerald-400' : 'text-slate-400');
                         
@@ -11928,7 +11855,7 @@ function piRenderProfile(p) { pinP = p; pinOpen = false;
                                         </div>
                                         <div class="truncate text-right max-w-[160px]" title="${escapeHtml(t.team || '')}">
                                             ${type === 'in' ? '<i class="fa-solid fa-arrow-right-to-bracket text-emerald-500 mr-1"></i>' : '<i class="fa-solid fa-arrow-right-from-bracket text-red-500 mr-1"></i>'}
-                                            ${(() => { const l = t.team ? getTeamLogoByName(t.team) : ''; return l ? `<img src="${l}" alt="" class="w-4 h-4 object-contain inline-block align-middle mr-1" onerror="this.style.display='none'">` : ''; })()}${escapeHtml(t.team || 'Bilinmiyor')}
+                                            ${(() => { const l = t.team ? getTeamLogoByName(t.team) : ''; return l ? `<img loading="lazy" decoding="async" src="${l}" alt="" class="w-4 h-4 object-contain inline-block align-middle mr-1" onerror="this.style.display='none'">` : ''; })()}${escapeHtml(t.team || 'Bilinmiyor')}
                                         </div>
                                     </div>
                                 </div>
@@ -12188,7 +12115,7 @@ function closeTransferModal() {
             if (!all.length) { dd.innerHTML = `<div class="trx-none">${trxEn() ? 'No player found' : 'Oyuncu bulunamadı'}</div>`; dd.classList.add('on'); return; }
             dd.innerHTML = all.slice(0, 60).map(({ p, ctx }, i) => {
                 const cur = getPlayerCurrentStatsByName(p.name, ctx) || {};
-                const ph = p.photoUrl ? `<img src="${escapeHtml(p.photoUrl)}" alt="" onerror="this.style.visibility='hidden'">` : `<span>${escapeHtml(p.name.charAt(0))}</span>`;
+                const ph = p.photoUrl ? `<img loading="lazy" decoding="async" src="${escapeHtml(p.photoUrl)}" alt="" onerror="this.style.visibility='hidden'">` : `<span>${escapeHtml(p.name.charAt(0))}</span>`;
                 return `<button type="button" class="trx-it${i === trxHl ? ' hl' : ''}" data-i="${i}" data-id="${escapeHtml(p.id)}" data-ctx="${ctx}" onmousedown="event.preventDefault();trxChoose('${ctx}','${jsq(p.id)}')"><i class="trx-ph">${ph}</i><b class="pos-${escapeHtml(p.pos || '')}">${escapeHtml(p.pos || '')}</b><span class="n">${escapeHtml(p.name)}${ctx === 'akademi' ? `<em>${trxEn() ? 'Academy' : 'Akademi'}</em>` : ''}</span><span class="a">${cur.age ? escapeHtml(String(cur.age)) : '–'}</span><span class="o" style="color:${cur.ovr ? mbOvrColor(cur.ovr) : '#64748b'}">${cur.ovr ? escapeHtml(String(cur.ovr)) : '–'}</span></button>`;
             }).join('');
             dd.classList.add('on');
@@ -12220,7 +12147,7 @@ function closeTransferModal() {
             const p = trxPick && (squadData[trxPick.ctx] || []).find(x => x.id === trxPick.id);
             if (!p) { c.innerHTML = ''; c.classList.remove('on'); if (q) q.style.display = ''; return; }
             const cur = getPlayerCurrentStatsByName(p.name, trxPick.ctx) || {}, en = trxEn();
-            const ph = p.photoUrl ? `<img src="${escapeHtml(p.photoUrl)}" alt="" onerror="this.style.visibility='hidden'">` : `<span>${escapeHtml(p.name.charAt(0))}</span>`;
+            const ph = p.photoUrl ? `<img loading="lazy" decoding="async" src="${escapeHtml(p.photoUrl)}" alt="" onerror="this.style.visibility='hidden'">` : `<span>${escapeHtml(p.name.charAt(0))}</span>`;
             c.innerHTML = `<i class="trx-ph lg">${ph}</i><div><b>${escapeHtml(p.name)}</b><span><em class="pos-${escapeHtml(p.pos || '')}">${escapeHtml(p.pos || '')}</em> · ${en ? 'Age' : 'Yaş'} ${escapeHtml(String(cur.age || p.joinAge || '–'))} · ${trxPick.ctx === 'akademi' ? (en ? 'Academy' : 'Akademi') : (en ? 'First team' : 'A Takım')}</span></div><strong style="color:${cur.ovr ? mbOvrColor(cur.ovr) : '#64748b'}">${escapeHtml(String(cur.ovr || '–'))}</strong><button type="button" onclick="trxClear()" title="${en ? 'Change' : 'Değiştir'}"><i class="fa-solid fa-xmark"></i></button>`;
             c.classList.add('on'); if (q) q.style.display = 'none';
         }
@@ -12495,7 +12422,7 @@ function closeTransferModal() {
             const ctxIcon = (id, icon) => {
                 const t = (typeof managedTeams !== 'undefined' && managedTeams) ? managedTeams[id] : null;
                 const u = t && t.logoUrl;
-                return u ? `<img src="${u}" alt="" class="w-6 h-6 object-contain ${ctxSel === id ? '' : 'opacity-50'}">` : `<i class="fa-solid ${icon}"></i>`;
+                return u ? `<img loading="lazy" decoding="async" src="${u}" alt="" class="w-6 h-6 object-contain ${ctxSel === id ? '' : 'opacity-50'}">` : `<i class="fa-solid ${icon}"></i>`;
             };
             const ctxTab = (id, icon, ttl, colorOn) => `<button onclick="statsSetContext('${id}')" title="${ttl}" class="${ctxSel === id ? tabOn + ' ' + colorOn : tabOff}">${ctxIcon(id, icon)}</button>`;
             const metTab = (id, icon, ttl, colorOn) => `<button onclick="statsSetMetricTab('${id}')" title="${ttl}" class="${metric === id ? tabOn + ' ' + colorOn : tabOff}"><i class="fa-solid ${icon}"></i></button>`;
@@ -12508,7 +12435,7 @@ function closeTransferModal() {
                 const logo = nm && typeof getTeamLogoByName === 'function' ? getTeamLogoByName(nm) : '';
                 const cls = isK ? 'bg-emerald-900/25 border-emerald-700/50 text-emerald-300' : 'bg-red-900/25 border-red-700/50 text-red-300';
                 return `<div class="hidden xl:flex shrink-0 items-center gap-2.5 px-4 py-2.5 mb-3 rounded-xl border ${cls}">
-                    ${logo ? `<img src="${logo}" alt="" class="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0">` : `<i class="fa-solid ${isK ? 'fa-shield-halved' : 'fa-flag'}"></i>`}
+                    ${logo ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0">` : `<i class="fa-solid ${isK ? 'fa-shield-halved' : 'fa-flag'}"></i>`}
                     <span class="font-black tracking-[0.18em] uppercase text-sm truncate">${nm ? escapeHtml(nm) : (isK ? 'Kulüp' : 'Milli Takım')}</span>
                      
                 </div>`;
@@ -12534,7 +12461,7 @@ function closeTransferModal() {
                 const swTitle = escapeHtml((isK ? 'Milli takıma geç' : 'Kulübe geç') + (onm ? ' — ' + onm : ''));
                 return `<div class="shrink-0 flex items-center gap-3 px-4 py-2.5 mb-3 rounded-xl border ${cls}">
                     <button type="button" onclick="statsSetContext('${otherCtx}')" title="${swTitle}" class="group/sw relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-slate-900/60 border border-white/10 hover:border-white/40 hover:scale-105 transition">
-                        ${logo ? `<img src="${logo}" alt="" class="w-7 h-7 object-contain">` : `<i class="fa-solid ${isK ? 'fa-shield-halved' : 'fa-flag'}"></i>`}
+                        ${logo ? `<img loading="lazy" decoding="async" src="${logo}" alt="" class="w-7 h-7 object-contain">` : `<i class="fa-solid ${isK ? 'fa-shield-halved' : 'fa-flag'}"></i>`}
                         <span class="absolute -right-1 -bottom-1 w-4 h-4 rounded-full bg-slate-800 border border-slate-600 text-[8px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-right-left"></i></span>
                     </button>
                     <span class="font-black tracking-[0.18em] uppercase text-sm truncate">${nm ? escapeHtml(nm) : (isK ? 'Kulüp' : 'Milli Takım')}</span>
@@ -12551,7 +12478,7 @@ function closeTransferModal() {
                                 const t = (typeof managedTeams !== 'undefined' && managedTeams) ? managedTeams[id] : null;
                                 const u = t && t.logoUrl;
                                 const active = ctxSel === id;
-                                return `<button onclick="statsSetContext('${id}')" title="${ttl}" class="h-8 min-w-[44px] px-3 rounded-full flex items-center justify-center transition-colors ${active ? on : 'text-slate-400 hover:text-white'}">${u ? `<img src="${u}" alt="" class="w-5 h-5 object-contain ${active ? '' : 'opacity-50'}">` : `<i class="fa-solid ${ic} text-sm"></i>`}</button>`;
+                                return `<button onclick="statsSetContext('${id}')" title="${ttl}" class="h-8 min-w-[44px] px-3 rounded-full flex items-center justify-center transition-colors ${active ? on : 'text-slate-400 hover:text-white'}">${u ? `<img loading="lazy" decoding="async" src="${u}" alt="" class="w-5 h-5 object-contain ${active ? '' : 'opacity-50'}">` : `<i class="fa-solid ${ic} text-sm"></i>`}</button>`;
                             }).join('')}
                         </div>
                         <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-slate-900 border border-slate-700">
@@ -12737,7 +12664,7 @@ function closeTransferModal() {
             const podium = top.length ? `<div class="grid gap-2 p-3 pb-2 shrink-0" style="grid-template-columns:repeat(${top.length},minmax(0,1fr));align-items:end">${top.map((p, i) => {
                 const m = medal[i];
                 const ph = p.photoUrl
-                    ? `<img src="${p.photoUrl}" class="pd-ph rounded-lg object-cover shrink-0" alt="">`
+                    ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="pd-ph rounded-lg object-cover shrink-0" alt="">`
                     : `<div class="flex pd-ph rounded-lg bg-slate-700 items-center justify-center font-bold text-slate-300 shrink-0">${escapeHtml(p.name.charAt(0))}</div>`;
                 return `<div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 px-2 sm:px-3 pd-box rounded-xl cursor-pointer hover:brightness-125 transition" style="--k:${[1.5, 1.25, 1][i] || 1};background:linear-gradient(120deg, color-mix(in srgb, ${m} 14%, transparent), transparent 85%);border:1px solid color-mix(in srgb, ${m} 38%, transparent)" data-pname="${escapeHtml(p.name)}" onclick="openStatsPlayerProfile(this)" title="${escapeHtml(p.name)}">
                     ${ph}
@@ -12781,7 +12708,7 @@ function closeTransferModal() {
                 const rank = rankOf[p.name];
                 const rankCls = rank === 1 ? 'stats-rank-1' : rank === 2 ? 'stats-rank-2' : rank === 3 ? 'stats-rank-3' : '';
                 const photoHtml = p.photoUrl
-                    ? `<img src="${p.photoUrl}" class="hidden sm:block w-[1.75em] h-[1.75em] rounded-full object-cover shrink-0">`
+                    ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="hidden sm:block w-[1.75em] h-[1.75em] rounded-full object-cover shrink-0">`
                     : `<div class="hidden sm:flex w-[1.75em] h-[1.75em] rounded-full items-center justify-center bg-slate-700 text-[0.7em] font-bold shrink-0">${escapeHtml(p.name.charAt(0))}</div>`;
                 const posHtml = p.pos === 'UNK' ? '<span class="stats-pos-pill text-slate-600">-</span>' : `<span class="stats-pos-pill pos-${escapeHtml(p.pos)}">${escapeHtml(p.pos)}</span>`;
                 const parts = String(p.name).trim().split(/\s+/);
@@ -12912,7 +12839,7 @@ function closeTransferModal() {
                     tours.forEach((t, i) => {
                         const tLogo = getCompetitionLogo(t);
                         const labelHtml = tLogo
-                            ? `<img src="${tLogo}" alt="${escapeHtml(t)}" title="${escapeHtml(t)}" class="w-[1.3em] h-[1.3em] object-contain">`
+                            ? `<img loading="lazy" decoding="async" src="${tLogo}" alt="${escapeHtml(t)}" title="${escapeHtml(t)}" class="w-[1.3em] h-[1.3em] object-contain">`
                             : `<span class="font-black text-slate-300 tracking-wide" title="${escapeHtml(t)}">${escapeHtml(String(t).split(/\s+/).filter(Boolean).map(w => Array.from(w)[0]).join('').slice(0, 3).toUpperCase())}</span>`;
                         if (showG) th2 += `<th class="${i === 0 ? 'stv2-sep ' : ''}bg-slate-900" style="${row2Sticky}"><div class="flex flex-col items-center gap-0.5">${labelHtml}${hBtn('t_' + season + '_' + t + '_goals', 'G', 'text-green-400/80', 'text-[0.75em]')}</div></th>`;
                         if (showA) th2 += `<th class="${(i === 0 ? aSep : '')}bg-slate-900" style="${row2Sticky}"><div class="flex flex-col items-center gap-0.5">${labelHtml}${hBtn('t_' + season + '_' + t + '_assists', 'A', 'text-blue-400/80', 'text-[0.75em]')}</div></th>`;
@@ -12965,7 +12892,7 @@ function closeTransferModal() {
                     sums.overallAssists += p.overallAssists;
 
                     const photoHtml = p.photoUrl
-                        ? `<img src="${p.photoUrl}" class="hidden sm:block w-[1.75em] h-[1.75em] rounded-full object-cover shrink-0">`
+                        ? `<img loading="lazy" decoding="async" src="${p.photoUrl}" class="hidden sm:block w-[1.75em] h-[1.75em] rounded-full object-cover shrink-0">`
                         : `<div class="hidden sm:flex w-[1.75em] h-[1.75em] rounded-full items-center justify-center bg-slate-700 border border-slate-600 text-[0.7em] font-bold shrink-0">${escapeHtml(p.name.charAt(0))}</div>`;
                     const posHtml = p.pos === 'UNK'
                         ? '<span class="stats-pos-pill text-slate-600">-</span>'
@@ -13110,9 +13037,9 @@ function renderQuickFixtureBar() {
 
         return `
             <div id="qfb-item-${idx}" class="qfb-item flex flex-row items-center justify-center gap-1 bg-slate-900 hover:bg-slate-800 rounded-lg p-1 cursor-pointer border border-slate-800 transition-colors" onclick="qfbOpenMatch('${m.season}','${m.id}')" title="${escapeHtml(m.home)} vs ${escapeHtml(m.away)} (${m.season})">
-                <img src="${homeLogo}" class="w-[19px] h-[19px] object-contain shrink-0" alt="">
+                <img loading="lazy" decoding="async" src="${homeLogo}" class="w-[19px] h-[19px] object-contain shrink-0" alt="">
                 <span class="text-[9px] font-black rounded px-1 py-0.5 border ${scoreBgClass} shrink-0 whitespace-nowrap leading-none">${hsDisplay}:${asDisplay}</span>
-                <img src="${awayLogo}" class="w-[19px] h-[19px] object-contain shrink-0" alt="">
+                <img loading="lazy" decoding="async" src="${awayLogo}" class="w-[19px] h-[19px] object-contain shrink-0" alt="">
             </div>
         `;
     }).join('');
@@ -13434,7 +13361,7 @@ async function tstSearchPlayerPhotosOld() {
 
     resultsContainer.innerHTML = results.map(url => `
         <div class="flex-shrink-0 relative group">
-            <img src="${url}" class="w-12 h-14 object-contain bg-slate-200/90 p-1 rounded cursor-pointer hover:scale-110 border-2 border-transparent tst-photo-search-img" onclick="tstSelectSearchedPlayerPhoto('${url}', this)" title="Seç">
+            <img loading="lazy" decoding="async" src="${url}" class="w-12 h-14 object-contain bg-slate-200/90 p-1 rounded cursor-pointer hover:scale-110 border-2 border-transparent tst-photo-search-img" onclick="tstSelectSearchedPlayerPhoto('${url}', this)" title="Seç">
         </div>
     `).join('');
 }
@@ -13896,7 +13823,7 @@ function formatShortPlayerName(name) {
             }
             euAcActive = el;
             euAcIdx = 0;
-            euAcEl.innerHTML = euAcMatches.map((t, i) => `<div class="eu-ac-item flex items-center gap-2 px-2.5 py-1.5 cursor-pointer text-slate-200 hover:bg-emerald-600/70" data-i="${i}">${t.logo ? `<img src="${t.logo}" alt="" class="w-4 h-4 object-contain shrink-0" onerror="this.style.visibility='hidden'">` : '<span class="w-4 shrink-0"></span>'}<span class="truncate font-bold">${escapeHtml(t.name)}</span></div>`).join('');
+            euAcEl.innerHTML = euAcMatches.map((t, i) => `<div class="eu-ac-item flex items-center gap-2 px-2.5 py-1.5 cursor-pointer text-slate-200 hover:bg-emerald-600/70" data-i="${i}">${t.logo ? `<img loading="lazy" decoding="async" src="${t.logo}" alt="" class="w-4 h-4 object-contain shrink-0" onerror="this.style.visibility='hidden'">` : '<span class="w-4 shrink-0"></span>'}<span class="truncate font-bold">${escapeHtml(t.name)}</span></div>`).join('');
             const r = el.getBoundingClientRect();
             euAcEl.style.left = r.left + 'px';
             euAcEl.style.top = (r.bottom + 2) + 'px';
@@ -13999,7 +13926,7 @@ function formatShortPlayerName(name) {
                 const slot = element.parentElement && element.parentElement.querySelector('.eu-tlogo');
                 if (slot) {
                     const url = typeof getTeamLogoByName === 'function' ? getTeamLogoByName(element.innerText.trim()) : '';
-                    slot.innerHTML = url ? `<img src="${url}" alt="" class="w-4 h-4 object-contain" onerror="this.style.visibility='hidden'">` : '';
+                    slot.innerHTML = url ? `<img loading="lazy" decoding="async" src="${url}" alt="" class="w-4 h-4 object-contain" onerror="this.style.visibility='hidden'">` : '';
                 }
             }
             euroSyncTrophies(season, league);
@@ -14022,11 +13949,11 @@ function formatShortPlayerName(name) {
         function euroFlagHtml(league) {
             if (league.flag) return `<img src="https://flagcdn.com/24x18/${league.flag}.png" class="w-4 h-3 rounded-sm drop-shadow shrink-0">`;
             const u = tourLogoOf(league.name);
-            return u ? `<img src="${escapeHtml(u)}" alt="" class="w-4 h-4 object-contain shrink-0">` : '';
+            return u ? `<img loading="lazy" decoding="async" src="${escapeHtml(u)}" alt="" class="w-4 h-4 object-contain shrink-0">` : '';
         }
         function euroLogoHtml(league) {
             const u = tourLogoOf(league.name);
-            return u ? `<img src="${escapeHtml(u)}" alt="" class="eu-lglogo shrink-0" onerror="this.style.display='none'">` : '';
+            return u ? `<img loading="lazy" decoding="async" src="${escapeHtml(u)}" alt="" class="eu-lglogo shrink-0" onerror="this.style.display='none'">` : '';
         }
         function euroLeagueColor(name) {
             const k = tourCanon(name);
@@ -14707,7 +14634,7 @@ function formatShortPlayerName(name) {
                         
                         if (newName !== '') {
                             const logoSrc = finalLogo || getTeamLogoByName(newName);
-                            activeKoTeamElement.innerHTML = `<img src="${logoSrc}" class="w-8 h-8 object-contain drop-shadow-md transition-all duration-300" onerror="this.style.display='none'">`;
+                            activeKoTeamElement.innerHTML = `<img loading="lazy" decoding="async" src="${logoSrc}" class="w-8 h-8 object-contain drop-shadow-md transition-all duration-300" onerror="this.style.display='none'">`;
                         } else {
                             activeKoTeamElement.innerHTML = `<i class="fa-solid fa-plus text-slate-600 hover:text-emerald-400 text-lg transition-colors"></i>`;
                         }
@@ -15042,8 +14969,8 @@ function formatShortPlayerName(name) {
             const E = ssEsc, en = homeIsEn(), P = D.P || [];
             if (!P.length && ssTab !== 'kys') return '';
             const box = (lab, inner, cls, side) => `<div class="ss-box ${cls || ''}"><div class="ss-lab">${lab}${side ? `<em>${side}</em>` : ''}</div>${inner}</div>`;
-            const tlogo = (n) => { const u = n && getTeamLogoByName(n); return u ? `<img class="ss-tl" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-tl i">${E(String(n || '?').charAt(0))}</span>`; };
-            const photo = (n) => { const u = getPlayerPhotoByName(n); return u ? `<img class="ss-ph" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-ph i">${E(String(n || '?').charAt(0))}</span>`; };
+            const tlogo = (n) => { const u = n && getTeamLogoByName(n); return u ? `<img loading="lazy" decoding="async" class="ss-tl" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-tl i">${E(String(n || '?').charAt(0))}</span>`; };
+            const photo = (n) => { const u = getPlayerPhotoByName(n); return u ? `<img loading="lazy" decoding="async" class="ss-ph" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-ph i">${E(String(n || '?').charAt(0))}</span>`; };
             const pts = (x) => x.r === 'W' ? 3 : x.r === 'D' ? 1 : 0;
             const RL = { W: en ? 'W' : 'G', D: en ? 'D' : 'B', L: en ? 'L' : 'M' };
             const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
@@ -15220,8 +15147,8 @@ function formatShortPlayerName(name) {
             if (!D.P.length && ssTab !== 'kys') return head + `<div class="ss-empty"><i class="fa-regular fa-futbol"></i>${ssL(season + ' sezonunda oynanmış maç yok.', 'No played matches in ' + season + '.')}</div>`;
 
             const box = (lab, inner, cls) => `<div class="ss-box ${cls || ''}"><div class="ss-lab">${lab}</div>${inner}</div>`;
-            const photo = (n) => { const u = getPlayerPhotoByName(n); return u ? `<img class="ss-ph" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-ph i">${E(String(n || '?').charAt(0))}</span>`; };
-            const tlogo = (n) => { const u = n && getTeamLogoByName(n); return u ? `<img class="ss-tl" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-tl i">${E(String(n || '?').charAt(0))}</span>`; };
+            const photo = (n) => { const u = getPlayerPhotoByName(n); return u ? `<img loading="lazy" decoding="async" class="ss-ph" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-ph i">${E(String(n || '?').charAt(0))}</span>`; };
+            const tlogo = (n) => { const u = n && getTeamLogoByName(n); return u ? `<img loading="lazy" decoding="async" class="ss-tl" src="${E(u)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="ss-tl i">${E(String(n || '?').charAt(0))}</span>`; };
             const sc = (x) => x.h ? `${x.gf}-${x.ga}` : `${x.ga}-${x.gf}`;
             const scU = (x) => `${x.gf}-${x.ga}`;
             const vs = (x) => `<span class="ss-vs">${tlogo(x.opp)}<span>${E(x.opp)}</span></span>`;
@@ -15240,7 +15167,7 @@ function formatShortPlayerName(name) {
                 const H = en ? ['P', 'W', 'D', 'L', 'F:A', ''] : ['O', 'G', 'B', 'M', 'A:Y', ''];
                 html += box(ssL('Turnuvalara göre', 'By competition'), `<table class="ss-tb"><thead><tr><th class="t">${ssL('Turnuva', 'Competition')}</th>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${D.tours.map(t => {
                     const e = tourFind(t.t), lg = tourLogoOf(t.t);
-                    const ic = lg ? `<img class="ss-cl" src="${E(lg)}" alt="" onerror="this.style.display='none'">` : `<i class="ss-cd" style="background:${E((e && e.c) || '#64748b')}"></i>`;
+                    const ic = lg ? `<img loading="lazy" decoding="async" class="ss-cl" src="${E(lg)}" alt="" onerror="this.style.display='none'">` : `<i class="ss-cd" style="background:${E((e && e.c) || '#64748b')}"></i>`;
                     return `<tr><td class="t">${ic}<span>${E(t.t)}</span></td><td>${t.n}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}:${t.ga}</td><td>${t.res ? `<span class="ss-pill ${t.res.c}" title="${E(t.res.tip)}">${E(t.res.s)}</span>` : ''}</td></tr>`;
                 }).join('')}</tbody></table>`);
                 html += `<div class="ss-k3">
@@ -15352,13 +15279,13 @@ function fxEventsHtml(m, ourLogo, oppLogo) {
         const eventTeamLogo = isUs ? ourLogo : oppLogo;
         const scorerPhoto = getPlayerPhotoByName(ev.scorer);
         const scorerImg = scorerPhoto
-            ? `<img src="${scorerPhoto}" class="w-8 h-8 rounded-full object-cover shrink-0">`
+            ? `<img loading="lazy" decoding="async" src="${scorerPhoto}" class="w-8 h-8 rounded-full object-cover shrink-0">`
             : `<div class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-[11px] font-bold shrink-0">${escapeHtml((ev.scorer || '?').charAt(0))}</div>`;
 
         return `
             <div class="flex items-center gap-2.5 min-w-0 text-left rounded-lg bg-slate-900/70 border border-slate-700/50 border-l-[3px] ${isUs ? 'border-l-emerald-500' : 'border-l-red-500/70'} pl-2 pr-3 py-1.5">
                 <span class="w-9 shrink-0 text-center text-xs font-black tabular-nums ${isUs ? 'text-emerald-300' : 'text-red-300'}">${ev.min ? escapeHtml(String(ev.min)) + "'" : '-'}</span>
-                ${eventTeamLogo ? `<img src="${eventTeamLogo}" class="w-5 h-5 object-contain shrink-0">` : '<div class="w-5 h-5 shrink-0"></div>'}
+                ${eventTeamLogo ? `<img loading="lazy" decoding="async" src="${eventTeamLogo}" class="w-5 h-5 object-contain shrink-0">` : '<div class="w-5 h-5 shrink-0"></div>'}
                 ${scorerImg}
                 <div class="flex-1 min-w-0">
                     <div class="text-xs font-bold text-white truncate leading-tight" title="${escapeHtml(ev.scorer || '')}">${escapeHtml(homeShortName(ev.scorer)) || 'Bilinmiyor'}</div>
@@ -15417,7 +15344,7 @@ function renderFixturePanel() {
             });
             const fxLogo = (n) => {
                 const l = getTeamLogoByName(n);
-                return l ? `<img src="${l}" alt="" class="w-4 h-4 object-contain shrink-0" title="${escapeHtml(n || '')}">`
+                return l ? `<img loading="lazy" decoding="async" src="${l}" alt="" class="w-4 h-4 object-contain shrink-0" title="${escapeHtml(n || '')}">`
                     : `<span class="w-4 h-4 rounded-full bg-slate-700 text-[8px] font-bold flex items-center justify-center shrink-0" title="${escapeHtml(n || '')}">${escapeHtml((n || '?').charAt(0))}</span>`;
             };
             const fxBig = (b, cls) => b
@@ -15443,7 +15370,7 @@ function renderFixturePanel() {
                 const safeTour = t.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
                 const tLogo = getCompetitionLogo(t);
                 const labelHtml = tLogo
-                    ? `<img src="${tLogo}" alt="${escapeHtml(t)}" class="w-4 h-4 object-contain inline-block align-middle">`
+                    ? `<img loading="lazy" decoding="async" src="${tLogo}" alt="${escapeHtml(t)}" class="w-4 h-4 object-contain inline-block align-middle">`
                     : getTournamentAbbr(t);
                 return `<button onclick="setFixtureFilter('${safeTour}')" title="${t} (${cnt})"
                     class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold border transition-all whitespace-nowrap flex items-center gap-1.5
@@ -15538,13 +15465,13 @@ function renderFixturePanel() {
                             const eventTeamLogo = ev.type === 'US' ? ourLogo : oppLogo;
                             const scorerPhoto = getPlayerPhotoByName(ev.scorer);
                             const scorerImg = scorerPhoto
-                                    ? `<img src="${scorerPhoto}" class="w-6 h-6 rounded-full object-cover shrink-0">`
+                                    ? `<img loading="lazy" decoding="async" src="${scorerPhoto}" class="w-6 h-6 rounded-full object-cover shrink-0">`
                                     : `<div class="w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center text-[9px] font-bold shrink-0">${escapeHtml((ev.scorer || '?').charAt(0))}</div>`;
 
                             return `
                                 <div class="flex items-center gap-1.5 bg-slate-900/60 border border-slate-700/50 rounded-lg px-1.5 py-1 min-w-0">
                                     <div class="relative shrink-0 w-5 h-5">
-                                        ${eventTeamLogo ? `<img src="${eventTeamLogo}" class="w-5 h-5 object-contain">` : '<div class="w-5 h-5"></div>'}
+                                        ${eventTeamLogo ? `<img loading="lazy" decoding="async" src="${eventTeamLogo}" class="w-5 h-5 object-contain">` : '<div class="w-5 h-5"></div>'}
                                         <span class="absolute -bottom-1 -right-1.5 text-[7px] font-black text-white bg-slate-950 border border-slate-700 rounded px-[3px] leading-tight">${ev.min ? ev.min + "'" : '-'}</span>
                                     </div>
                                     ${scorerImg}
@@ -15561,7 +15488,7 @@ function renderFixturePanel() {
                     const tourLogo = getCompetitionLogo(m.tournament);
                     const safeTourJs = (m.tournament || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
                     const tourCellContent = tourLogo
-                        ? `<div class="w-5 h-5 mx-auto flex items-center justify-center"><img src="${tourLogo}" alt="${escapeHtml(m.tournament||'')}" class="w-full h-full object-contain" style="filter:none"></div>`
+                        ? `<div class="w-5 h-5 mx-auto flex items-center justify-center"><img loading="lazy" decoding="async" src="${tourLogo}" alt="${escapeHtml(m.tournament||'')}" class="w-full h-full object-contain" style="filter:none"></div>`
                         : `<span class="truncate block">${m.tournament || '-'}</span>`;
                     const logoBtnHtml = m.tournament
                         ? `<button onclick="event.stopPropagation(); openCompetitionLogoModal('${safeTourJs}')" class="text-slate-500 hover:text-yellow-400" title="Logo Ekle/Değiştir"><i class="fa-solid fa-image text-[8px]"></i></button>`
@@ -15598,7 +15525,7 @@ function renderFixturePanel() {
                             <td class="p-0.5 w-6 text-center">${getGroundLabel(m.ground)}</td>
                             <td class="p-1 text-right" title="${m.home || ''}">
                                 <div class="flex justify-end items-center h-full">
-                                    ${homeLogo ? `<img src="${homeLogo}" alt="${m.home}" class="w-6 h-6 object-contain">` : '-'}
+                                    ${homeLogo ? `<img loading="lazy" decoding="async" src="${homeLogo}" alt="${m.home}" class="w-6 h-6 object-contain">` : '-'}
                                 </div>
                             </td>
                             <td class="p-1 text-center w-16 hover:bg-slate-700/60 transition-colors" onclick="event.stopPropagation(); openMatchResultModal('${activeFixtureSeason}', '${m.id}')" title="Skoru gir / düzenle">
@@ -15608,7 +15535,7 @@ function renderFixturePanel() {
                             </td>
                             <td class="p-1 text-left" title="${m.away || ''}">
                                 <div class="flex justify-start items-center h-full">
-                                    ${awayLogo ? `<img src="${awayLogo}" alt="${m.away}" class="w-6 h-6 object-contain">` : '-'}
+                                    ${awayLogo ? `<img loading="lazy" decoding="async" src="${awayLogo}" alt="${m.away}" class="w-6 h-6 object-contain">` : '-'}
                                 </div>
                             </td>
                             <td class="p-1 text-left text-[9px] text-slate-400 min-w-[120px]" title="${scorersPlain}">
@@ -15758,7 +15685,7 @@ function renderFixturePanel() {
                                                 <td class="ucl-rk py-1 px-1.5 w-8 text-center outline-none focus:bg-slate-700 cursor-text rounded ${rankGlow}" contenteditable="true" onblur="updateCustomTournament('${tour.id}', ${idx}, 'rank', this)">${row.rank}</td>
                                                 <td class="py-1 px-1.5 font-bold rounded cursor-pointer hover:bg-slate-700/80 transition-colors group/edit ${nameGlow}" onclick="openCustomTourTeamModal('${tour.id}', ${idx})" title="Takım ve Logoyu Düzenle">
                                                     <div class="flex items-center gap-2">
-                                                        <img src="${row.logo || `https://ui-avatars.com/api/?name=\${encodeURIComponent(row.name || '?')}&background=random&color=fff&size=32`}" alt="${row.name}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || '?')}&background=random&color=fff&size=32'" class="w-4 h-4 rounded-full object-cover shrink-0">
+                                                        <img loading="lazy" decoding="async" src="${row.logo || `https://ui-avatars.com/api/?name=\${encodeURIComponent(row.name || '?')}&background=random&color=fff&size=32`}" alt="${row.name}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || '?')}&background=random&color=fff&size=32'" class="w-4 h-4 rounded-full object-cover shrink-0">
                                                         <span class="truncate">${row.name}</span>
                                                         <i class="fa-solid fa-pen text-[10px] text-slate-500 opacity-0 group-hover/edit:opacity-100 transition-opacity ml-auto"></i>
                                                     </div>
@@ -15948,8 +15875,8 @@ function renderFixturePanel() {
                                                     
                                                     <!-- Ev Sahibi Logo / Ekle Butonu -->
                                                     <div class="flex items-center justify-end flex-1">
-                                                        <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-110" title="${escapeHtml(hName)}" onclick="editKnockoutTeam('${tour.id}', '${ko.id}', 'home', '${escapeHtml(hName)}', this)">
-                                                            ${hName ? `<img src="${hLogo}" class="${hLogoStyle}" onerror="this.style.display='none'">` : `<i class="fa-solid fa-plus text-slate-600 hover:text-emerald-400 text-lg transition-colors"></i>`}
+                                                        <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-110" title="${escapeHtml(hName)}" onclick="editKnockoutTeam('${tour.id}', '${ko.id}', 'home', '${jsq(hName)}', this)">
+                                                            ${hName ? `<img loading="lazy" decoding="async" src="${hLogo}" class="${hLogoStyle}" onerror="this.style.display='none'">` : `<i class="fa-solid fa-plus text-slate-600 hover:text-emerald-400 text-lg transition-colors"></i>`}
                                                         </div>
                                                     </div>
 
@@ -15960,8 +15887,8 @@ function renderFixturePanel() {
 
                                                     <!-- Deplasman Logo / Ekle Butonu -->
                                                     <div class="flex items-center justify-start flex-1">
-                                                        <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-110" title="${escapeHtml(aName)}" onclick="editKnockoutTeam('${tour.id}', '${ko.id}', 'away', '${escapeHtml(aName)}', this)">
-                                                            ${aName ? `<img src="${aLogo}" class="${aLogoStyle}" onerror="this.style.display='none'">` : `<i class="fa-solid fa-plus text-slate-600 hover:text-emerald-400 text-lg transition-colors"></i>`}
+                                                        <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-110" title="${escapeHtml(aName)}" onclick="editKnockoutTeam('${tour.id}', '${ko.id}', 'away', '${jsq(aName)}', this)">
+                                                            ${aName ? `<img loading="lazy" decoding="async" src="${aLogo}" class="${aLogoStyle}" onerror="this.style.display='none'">` : `<i class="fa-solid fa-plus text-slate-600 hover:text-emerald-400 text-lg transition-colors"></i>`}
                                                         </div>
                                                     </div>
                                                     
@@ -16009,7 +15936,7 @@ function renderFixturePanel() {
                                             return `<i class="fa-solid ${icon} text-yellow-400 text-[11px] shrink-0" style="filter: drop-shadow(0 0 4px rgba(250,204,21,0.85));"></i><span class="text-[10px] text-slate-500 italic">${emptyLabel} ekle</span>`;
                                         }
                                         const photoHtml = photo
-                                            ? `<img src="${photo}" class="w-5 h-5 rounded-full object-cover bg-slate-800 shrink-0">`
+                                            ? `<img loading="lazy" decoding="async" src="${photo}" class="w-5 h-5 rounded-full object-cover bg-slate-800 shrink-0">`
                                             : `<div class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[9px] font-bold shrink-0">${escapeHtml(name.charAt(0))}</div>`;
                                         return `<i class="fa-solid ${icon} text-yellow-400 text-[11px] shrink-0" style="filter: drop-shadow(0 0 4px rgba(250,204,21,0.85));"></i>${photoHtml}<span class="text-[10px] font-bold text-white truncate">${escapeHtml(homeShortName(name))}</span><span class="text-[10px] font-black text-yellow-400 shrink-0 ml-auto">${escapeHtml(score || '')}</span>`;
                                     };
@@ -16055,7 +15982,7 @@ function renderFixturePanel() {
                                         }
                                     }
                                     if (champName) {
-                                        const photoTag = champLogo ? `<img src="${champLogo}" class="w-5 h-5 rounded-full object-cover shadow-sm bg-slate-800 border border-slate-700">` : `<div class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">${champName.charAt(0)}</div>`;
+                                        const photoTag = champLogo ? `<img loading="lazy" decoding="async" src="${champLogo}" class="w-5 h-5 rounded-full object-cover shadow-sm bg-slate-800 border border-slate-700">` : `<div class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">${champName.charAt(0)}</div>`;
                                         champHtml = `<div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-slate-900 px-3 py-0.5 rounded-full border border-yellow-500/50 shadow-[0_0_12px_rgba(234,179,8,0.4)] z-10 pointer-events-none"><i class="fa-solid fa-trophy text-yellow-500 text-xs drop-shadow-[0_0_5px_rgba(234,179,8,0.8)]"></i>${photoTag}</div>`;
                                     }
 
@@ -16068,7 +15995,7 @@ function renderFixturePanel() {
                                         <button onclick="deleteCustomTournament('${tour.id}')" class="absolute -top-2 -right-2 bg-red-600 hover:bg-red-500 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center opacity-0 group-hover/tour:opacity-100 transition-opacity z-10 shadow-lg" title="Tüm Kartı Sil"><i class="fa-solid fa-times"></i></button>
                                         <h4 class="relative text-sm font-bold text-emerald-400 mb-2 border-b border-slate-800 pb-1 flex items-center justify-between gap-2">
                                             <div class="flex items-center gap-1 min-w-0">
-                                                ${tourLogoOf(tour.type) ? `<img src="${escapeHtml(tourLogoOf(tour.type))}" alt="" class="w-5 h-5 object-contain shrink-0" style="background:none;filter:none">` : ''}
+                                                ${tourLogoOf(tour.type) ? `<img loading="lazy" decoding="async" src="${escapeHtml(tourLogoOf(tour.type))}" alt="" class="w-5 h-5 object-contain shrink-0" style="background:none;filter:none">` : ''}
                                                 <select onchange="updateCustomTournamentName('${tour.id}', this)" class="tour-title-sel" title="Turnuvayı listeden seçin">${tourSelectOptions(tour.type, 'all')}</select>
                                             </div>
                                             ${champHtml}
@@ -16108,7 +16035,7 @@ function renderFixturePanel() {
                                 return `
                                 <div class="euro-card eu-lc p-2 sm:p-3 rounded-lg shadow-sm" style="--lc:${euroLeagueColor(league.name)}" data-collapsed="${euroIsCollapsed(league.name) ? 1 : 0}">
                                     <h4 onclick="toggleEuroLeague(this)" data-league="${league.name}" class="euro-head cursor-pointer select-none text-sm font-bold text-slate-200 mb-1 sm:mb-2 flex items-center gap-2 border-b border-slate-800 pb-1 sm:pb-2">
-                                        ${euroLogoHtml(league)}<select class="el-sel" onclick="event.stopPropagation()" onchange="setEuroSlot('${activeFixtureSeason}', ${euroSlotIdx}, this.value)" title="Ligi değiştir">${euroLeagueOptions(league.name)}</select><span class="euro-badge ml-auto items-center gap-1.5 shrink-0 min-w-0">${euChampLogo ? `<i class="fa-solid fa-trophy text-yellow-500 text-[10px] drop-shadow-[0_0_4px_rgba(234,179,8,0.7)]"></i><img src="${euChampLogo}" alt="" title="${escapeHtml(euChampName)}" class="w-5 h-5 object-contain" onerror="this.style.display='none'">` : ''}</span><i class="euro-chev fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0 ${euChampLogo ? 'ml-1.5' : 'ml-auto'}"></i>
+                                        ${euroLogoHtml(league)}<select class="el-sel" onclick="event.stopPropagation()" onchange="setEuroSlot('${activeFixtureSeason}', ${euroSlotIdx}, this.value)" title="Ligi değiştir">${euroLeagueOptions(league.name)}</select><span class="euro-badge ml-auto items-center gap-1.5 shrink-0 min-w-0">${euChampLogo ? `<i class="fa-solid fa-trophy text-yellow-500 text-[10px] drop-shadow-[0_0_4px_rgba(234,179,8,0.7)]"></i><img loading="lazy" decoding="async" src="${euChampLogo}" alt="" title="${escapeHtml(euChampName)}" class="w-5 h-5 object-contain" onerror="this.style.display='none'">` : ''}</span><i class="euro-chev fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0 ${euChampLogo ? 'ml-1.5' : 'ml-auto'}"></i>
                                     </h4>
                                     <div class="euro-body space-y-1">
                                         ${[0,1,2,3,4,5].map(i => {
@@ -16119,7 +16046,7 @@ function renderFixturePanel() {
                                             return `
                                             <div class="flex justify-between items-center text-xs px-1.5 py-0.5 sm:p-1.5 hover:bg-slate-800 rounded transition-colors border-l-2 border-${colors[i]}-500">
                                                 <div class="flex gap-2 items-center w-full min-w-0 pr-2">
-                                                    <span class="w-4 text-center text-${colors[i]}-400 font-bold shrink-0">${i+1}</span><span class="eu-tlogo w-4 h-4 shrink-0 flex items-center justify-center">${tLogo ? `<img src="${tLogo}" alt="" class="w-4 h-4 object-contain" onerror="this.style.visibility='hidden'">` : ''}</span>
+                                                    <span class="w-4 text-center text-${colors[i]}-400 font-bold shrink-0">${i+1}</span><span class="eu-tlogo w-4 h-4 shrink-0 flex items-center justify-center">${tLogo ? `<img loading="lazy" decoding="async" src="${tLogo}" alt="" class="w-4 h-4 object-contain" onerror="this.style.visibility='hidden'">` : ''}</span>
                                                     <span class="font-bold text-slate-300 w-full text-left outline-none focus:bg-slate-700 px-1 rounded cursor-text truncate" contenteditable="true" onblur="updateEuroLeague('${activeFixtureSeason}', '${jsq(league.name)}', ${i}, 'name', this)" title="Takım Adını Düzenle" data-euro-team="1" data-eu-lg="${escapeHtml(league.name)}">${tName}</span>
                                                 </div>
                                                 <span class="font-bold text-${colors[i]}-400 outline-none focus:bg-slate-700 px-1 rounded cursor-text whitespace-nowrap shrink-0" contenteditable="true" onblur="updateEuroLeague('${activeFixtureSeason}', '${jsq(league.name)}', ${i}, 'pts', this)" title="Puanı Düzenle" data-euro-pts="1">${tPts}</span>
@@ -16355,15 +16282,15 @@ function renderFixturePanel() {
             const seasonLabel = escapeHtml(season);
             const tourLogoUrl = getCompetitionLogo(match.tournament);
             const tourLine = tourLogoUrl
-                                ? `<img src="${tourLogoUrl}" alt="${escapeHtml(match.tournament || '')}" title="${escapeHtml(match.tournament || '')}" class="h-8 w-8 sm:h-9 sm:w-9 object-contain mt-0 sm:mt-1">`
+                                ? `<img loading="lazy" decoding="async" src="${tourLogoUrl}" alt="${escapeHtml(match.tournament || '')}" title="${escapeHtml(match.tournament || '')}" class="h-8 w-8 sm:h-9 sm:w-9 object-contain mt-0 sm:mt-1">`
                 : `<span class="block text-[9px] sm:text-[11px] text-slate-400 font-semibold leading-tight">${escapeHtml(match.tournament || 'Diğer')}</span>`;
             document.getElementById('mr-modal-subtitle').innerHTML = `${tourLine}`;
             
             const homeLogo = getTeamLogoByName(match.home);
             const awayLogo = getTeamLogoByName(match.away);
             
-            document.getElementById('mr-home-label').innerHTML = `<img src="${homeLogo}" title="${escapeHtml(match.home)}" class="h-16 sm:h-20 w-auto object-contain ml-auto drop-shadow-md">`;
-            document.getElementById('mr-away-label').innerHTML = `<img src="${awayLogo}" title="${escapeHtml(match.away)}" class="h-16 sm:h-20 w-auto object-contain mr-auto drop-shadow-md">`;
+            document.getElementById('mr-home-label').innerHTML = `<img loading="lazy" decoding="async" src="${homeLogo}" title="${escapeHtml(match.home)}" class="h-16 sm:h-20 w-auto object-contain ml-auto drop-shadow-md">`;
+            document.getElementById('mr-away-label').innerHTML = `<img loading="lazy" decoding="async" src="${awayLogo}" title="${escapeHtml(match.away)}" class="h-16 sm:h-20 w-auto object-contain mr-auto drop-shadow-md">`;
 
             document.getElementById('mr-home-score').value = match.homeScore !== '' ? match.homeScore : '';
             document.getElementById('mr-away-score').value = match.awayScore !== '' ? match.awayScore : '';
@@ -16659,9 +16586,9 @@ function renderFixturePanel() {
 
                 return `
                     <div class="flex items-center justify-end gap-0.5 sm:gap-1" title="${escapeHtml(m.season)} - ${escapeHtml(m.tournament || '')}${isLatest ? ' (' + (currentLang === 'en' ? 'Most Recent' : 'Son Maç') + ')' : ''}">
-                        ${homeLogo ? `<img src="${homeLogo}" alt="${escapeHtml(m.home)}" class="w-3 h-3 sm:w-4 sm:h-4 object-contain shrink-0">` : ''}
+                        ${homeLogo ? `<img loading="lazy" decoding="async" src="${homeLogo}" alt="${escapeHtml(m.home)}" class="w-3 h-3 sm:w-4 sm:h-4 object-contain shrink-0">` : ''}
                         <span class="inline-flex items-center justify-center font-black text-[7px] sm:text-[9px] rounded px-0.5 py-[1px] sm:px-1 sm:py-0.5 border shrink-0 min-w-[20px] sm:min-w-0 ${scoreBgClass} ${glowClass}">${hsDisplay}:${asDisplay}</span>
-                        ${awayLogo ? `<img src="${awayLogo}" alt="${escapeHtml(m.away)}" class="w-3 h-3 sm:w-4 sm:h-4 object-contain shrink-0">` : ''}
+                        ${awayLogo ? `<img loading="lazy" decoding="async" src="${awayLogo}" alt="${escapeHtml(m.away)}" class="w-3 h-3 sm:w-4 sm:h-4 object-contain shrink-0">` : ''}
                     </div>`;
             }).join('');
 
@@ -17222,7 +17149,7 @@ function fmNodeHtml(t, n, i) {
     if (n.name) { const cur = getPlayerCurrentStatsByName(n.name, activeFormationContext); if (cur && cur.ovr) ovr = `<b class="xi-ovr" style="color:${mbOvrColor(cur.ovr)}">${escapeHtml(String(cur.ovr))}</b>`; }
     return `<div class="xi-card xi-edit fm-node${n.name ? '' : ' fm-empty'}${sel ? ' fm-sel' : ''}" data-t="${t}" data-i="${i}" style="--c:${pc};left:${n.x}%;top:${n.y}%">
         <div class="xi-top">${ovr}<span class="xi-pos" style="color:${pc}">${escapeHtml(n.pos || 'POS')}</span></div>
-        <div class="xi-photo">${photo ? `<img src="${escapeHtml(photo)}" alt="" class="xi-img" draggable="false">` : `<div class="xi-ph">${n.name ? escapeHtml(n.name.charAt(0).toUpperCase()) : '+'}</div>`}</div>
+        <div class="xi-photo">${photo ? `<img loading="lazy" decoding="async" src="${escapeHtml(photo)}" alt="" class="xi-img" draggable="false">` : `<div class="xi-ph">${n.name ? escapeHtml(n.name.charAt(0).toUpperCase()) : '+'}</div>`}</div>
         <div class="xi-name">${n.name ? escapeHtml(homeSurname(n.name)) : fmL('Seç', 'Pick')}</div></div>`;
 }
 function fmPitchHtml(t) {
@@ -17491,7 +17418,7 @@ function renderFormationNodes() {
         const pc = homeXiPosColor(node.pos);
         const photo = node.name ? getPlayerPhotoByName(node.name) : '';
         const photoHtml = photo
-            ? `<img src="${photo}" alt="" class="xi-img" draggable="false">`
+            ? `<img loading="lazy" decoding="async" src="${photo}" alt="" class="xi-img" draggable="false">`
             : `<div class="xi-ph">${node.name ? escapeHtml(node.name.charAt(0).toUpperCase()) : '+'}</div>`;
         let ovrHtml = '<b class="xi-ovr" style="color:#64748b">-</b>';
         if (node.name) {

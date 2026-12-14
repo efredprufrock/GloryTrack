@@ -30,7 +30,7 @@
         if (DB.loading) return; DB.loading = true;
         const done = () => { DB.rows = parse(); DB.loading = false; const c = DB.cbs.splice(0); c.forEach(f => { try { f(); } catch (e) { } }); };
         if (typeof window.GT_PLAYERS_DB === 'string') { done(); return; }
-        const s = document.createElement('script'); s.src = 'gt-players-data.js?v=1'; s.onload = done; s.onerror = () => { DB.loading = false; DB.failed = true; };
+        const s = document.createElement('script'); s.src = 'gt-players-data.js?v=3.2.9'; s.onload = done; s.onerror = () => { DB.loading = false; DB.failed = true; };
         document.head.appendChild(s);
     }
     function search(q, limit) {

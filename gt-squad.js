@@ -281,8 +281,9 @@ function gtSqSumCell(p, season, strip) {
     const click = `onclick="gtSqToggleSeason('${gtSqJs(season)}')"`;
     const base = 'p-0 border-r border-b border-slate-700/50 hover:bg-slate-800/80 align-middle cursor-pointer text-center transition-colors min-w-[125px] w-[125px] max-w-[125px]';
     // Akademi: sezon sütunlarındaki gibi pozisyon rengi (tüm takım sıralamasında da korunur)
-    if (squadContext === 'akademi' && GTSQ_CHRONO.some(k => d[k + '_acadPot']) && typeof getMacroGroupForPos === 'function') {
-        const m = { GK: 'bg-orange-600/30', DEF: 'bg-blue-600/30', MID: 'bg-green-600/30', FWD: 'bg-red-600/30' }[getMacroGroupForPos(p.pos)];
+    if (squadContext === 'akademi' && GTSQ_CHRONO.some(k => d[k + '_acadPot']) && true) {
+        const MG = { GK: 'GK', CB: 'DEF', LB: 'DEF', RB: 'DEF', DM: 'MID', CM: 'MID', AM: 'MID', LM: 'MID', RM: 'MID', LW: 'FWD', RW: 'FWD', ST: 'FWD' };
+        const m = { GK: 'bg-orange-600/30', DEF: 'bg-blue-600/30', MID: 'bg-green-600/30', FWD: 'bg-red-600/30' }[MG[String(p.pos || '').toUpperCase().trim()] || 'MID'];
         if (m) strip = m;
     }
     if (!pts.length && !types.length) return `<td class="${base} bg-transparent" ${click}></td>`;

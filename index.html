@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>GloryTrack</title>
     <meta name="description" content="GloryTrack: EA Sports FC kariyer modu için kadro, fikstür, transfer, kupa ve istatistik takipçisi.">
     <meta name="color-scheme" content="dark light">
@@ -31,31 +31,32 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <!-- Firebase (Cloud Sync) -->
-    <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-database-compat.js"></script>
-    <script src="firebase-config.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/12.11.0/firebase-database-compat.js"></script>
+    <script defer src="firebase-config.js?v=3.2.9"></script>
     <!-- FC26 Takım & Turnuva Veritabanı (Otomatik Tamamlama İçin) -->
-    <script src="team-tournament-data.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="tailwind.css?v=1">
+    <script defer src="team-tournament-data.js?v=3.2.9"></script>
+    <link rel="stylesheet" href="style.css?v=3.2.9">
+    <link rel="stylesheet" href="tailwind.css?v=3.2.9">
     <!-- Modern tasarım katmanı (en son yüklenir) -->
-    <link rel="stylesheet" href="gt-modern.css?v=1">
-    <link rel="stylesheet" href="gt-squad.css?v=1">
-    <link rel="stylesheet" href="gt-home.css?v=1">
-    <link rel="stylesheet" href="gt-entry.css?v=1">
-    <link rel="stylesheet" href="gt-health.css?v=1">
-    <link rel="stylesheet" href="gt-settings.css?v=1">
-    <link rel="stylesheet" href="gt-ga.css?v=1">
-    <link rel="stylesheet" href="gt-career.css?v=1">
-    <link rel="stylesheet" href="gt-opponent.css?v=1">
-    <link rel="stylesheet" href="gt-fxcomp.css?v=1">
-    <link rel="stylesheet" href="gt-academy.css?v=1">
-    <link rel="stylesheet" href="gt-league.css?v=1">
-    <link rel="stylesheet" href="gt-finance.css?v=1">
+    <link rel="stylesheet" href="gt-modern.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-squad.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-home.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-entry.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-health.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-registry.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-settings.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-ga.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-career.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-opponent.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-fxcomp.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-academy.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-league.css?v=3.2.9">
+    <link rel="stylesheet" href="gt-finance.css?v=3.2.9">
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans h-[100dvh] flex flex-col-reverse sm:flex-row selection:bg-emerald-500 selection:text-white overflow-hidden">
 
@@ -1370,27 +1371,28 @@
     <datalist id="global-team-datalist"></datalist>
     <datalist id="global-tournament-datalist"></datalist>
 
-    <script src="script.js"></script>
+    <script defer src="script.js?v=3.2.9"></script>
     <!-- Kullanım iyileştirmeleri: bildirimler, kısayollar, sayfa adresi -->
-    <script src="gt-enhance.js?v=1"></script>
-    <script src="gt-squad.js?v=1"></script>
-    <script src="gt-career.js?v=1"></script>
-    <script src="gt-country.js?v=1"></script>
-    <script src="gt-league.js?v=1"></script>
-    <script src="gt-finance.js?v=1"></script>
-<script src="gt-eucustom.js?v=1"></script>
-<script src="gt-players.js?v=1"></script>
-<script src="gt-knockout.js?v=1"></script>
-<script src="gt-opponent.js?v=1"></script>
-<script src="gt-fxcomp.js?v=1"></script>
-    <script src="gt-hometours.js?v=1"></script>
-    <script src="gt-academy.js?v=1"></script>
-    <script src="gt-rtdb.js?v=1"></script>
-    <script src="gt-home.js?v=1"></script>
-    <script src="gt-entry.js?v=1"></script>
-    <script src="gt-pens.js?v=1"></script>
-    <script src="gt-legend.js?v=1"></script>
-    <script src="gt-health.js?v=1"></script>
+    <script defer src="gt-enhance.js?v=3.2.9"></script>
+    <script defer src="gt-squad.js?v=3.2.9"></script>
+    <script defer src="gt-career.js?v=3.2.9"></script>
+    <script defer src="gt-country.js?v=3.2.9"></script>
+    <script defer src="gt-league.js?v=3.2.9"></script>
+    <script defer src="gt-finance.js?v=3.2.9"></script>
+<script defer src="gt-eucustom.js?v=3.2.9"></script>
+<script defer src="gt-players.js?v=3.2.9"></script>
+<script defer src="gt-knockout.js?v=3.2.9"></script>
+<script defer src="gt-opponent.js?v=3.2.9"></script>
+<script defer src="gt-fxcomp.js?v=3.2.9"></script>
+    <script defer src="gt-hometours.js?v=3.2.9"></script>
+    <script defer src="gt-academy.js?v=3.2.9"></script>
+    <script defer src="gt-rtdb.js?v=3.2.9"></script>
+    <script defer src="gt-home.js?v=3.2.9"></script>
+    <script defer src="gt-entry.js?v=3.2.9"></script>
+    <script defer src="gt-pens.js?v=3.2.9"></script>
+    <script defer src="gt-legend.js?v=3.2.9"></script>
+    <script defer src="gt-health.js?v=3.2.9"></script>
+    <script defer src="gt-registry.js?v=3.2.9"></script>
     <noscript><p style="padding:24px;text-align:center">GloryTrack'in çalışması için tarayıcında JavaScript açık olmalı.</p></noscript>
 </body>
 </html>

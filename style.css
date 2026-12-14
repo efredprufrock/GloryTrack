@@ -2856,3 +2856,7 @@ img.ko-win-n{filter:drop-shadow(0 0 6px rgba(255,255,255,.5)) drop-shadow(0 2px 
 div.group\/ko:has(select.ko-stage[data-stage="Final"]){gap:8px!important;padding-left:.5rem!important;padding-right:.5rem!important}
 div.group\/ko:has(select.ko-stage[data-stage="Final"]) select.ko-stage{margin-right:-.5rem}
 div.group\/ko:has(select.ko-stage[data-stage="Final"]) button[onclick^="removeKnockoutMatch"]{padding:0 4px!important;font-size:10px!important}
+/* Lig Tarihi: sezon sonu puanı */
+.pyr-svg .pyr-pt { fill: #fbbf24; font-weight: 800; opacity: .9; }
+.pyr-row .pyr-pin { width: 46px; flex: none; text-align: center; font-size: 12px; font-weight: 800; padding: 2px 3px; border-radius: 6px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: inherit; -moz-appearance: textfield; }
+.pyr-row .pyr-pin::-webkit-outer-spin-button, .pyr-row .pyr-pin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

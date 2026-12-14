@@ -282,3 +282,6 @@ body.theme-light .ss-pill:not(.gold):not(.silver):not(.win):not(.loss) { backgro
 body.theme-light .ss-body .W { color: #15803d; } body.theme-light .ss-body .D { color: #a16207; } body.theme-light .ss-body .L { color: #b91c1c; }
 body.theme-light .ss-body .ss-rb { color: #fff; }
 body.theme-light .ss-wave .g { stroke: #e0d7c6; } body.theme-light .ss-wdot { border-color: #fdfbf7; }
+
+/* Çift dokunuşla yakınlaştırmayı engelle, çimdikle yakınlaştırma açık kalsın */
+html, body { touch-action: manipulation; }
